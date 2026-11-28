@@ -78,6 +78,15 @@ three rows above are module A. The bridge built here, with test button, LED, BOO
 
 ![Wiring as built: ESP32, two HW-027 modules, 4.7 kOhm pull-up, protection diode, male DB9, LED, BOOT and test button, 10 uF on EN](docs/wiring-two-modules.svg)
 
+The same bridge in its housing: perfboard on standoffs, the ESP32 on female headers, the two HW-027 modules
+beside it, the pluggable diode, USB panel socket with a short extension, test and BOOT buttons and the LED in
+the walls, the serial cable through a cable gland:
+
+<img src="docs/bridge-closed.jpg" alt="The ErgoBridge closed: USB socket, BOOT and green test button on the short side, the panel LED in the long side" width="560">
+
+<img src="docs/bridge-in-housing.jpg" alt="The ErgoBridge in its housing" width="420">
+<img src="docs/bridge-board.jpg" alt="The ErgoBridge board: ESP32 on female headers, the two HW-027 modules beside it, 4.7 kOhm and 100 Ohm resistors, pin headers for LED and buttons" width="420">
+
 On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
 
 | Pad | Signal | Measured |
