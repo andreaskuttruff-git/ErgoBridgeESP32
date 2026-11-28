@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="600" viewBox="0 0 680 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="630" viewBox="0 0 680 630" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title>ErgoBridge wiring</title>
-  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector. T2IN is tied to ground, so T2OUT is always positive; it pulls pin 2 up through a 4.7 kOhm resistor, replacing the resistor inside the original Daum cable. An optional diode from pin 3 (anode) to pin 2 (cathode) protects the cockpit if the two pins get swapped. A test button from GPIO12 to ground switches the test modes.</desc>
+  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector. T2IN is tied to ground, so T2OUT is always positive; it pulls pin 2 up through a 4.7 kOhm resistor, replacing the resistor inside the original Daum cable. An optional diode from pin 3 (anode) to pin 2 (cathode) protects the cockpit if the two pins get swapped. A test button from GPIO12 to ground switches the test modes; a red LED with 100 Ohm from GPIO2 to ground shows the state.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="680" height="600" fill="#FFFFFF"/>
+  <rect width="680" height="630" fill="#FFFFFF"/>
 
   <rect x="40" y="30" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
   <text x="130" y="53" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">USB power supply 5 V</text>
@@ -77,6 +77,19 @@
   <circle cx="542" cy="244" r="2.5" fill="#5F5E5A"/>
   <circle cx="542" cy="284" r="2.5" fill="#5F5E5A"/>
 
+  <!-- status LED (IEC symbols): GPIO2 - 100 Ohm - LED - ground -->
+  <text x="150" y="352" text-anchor="middle" font-size="12" fill="#0F6E56">GPIO2</text>
+  <line x1="150" y1="360" x2="150" y2="372" stroke="#D85A30" stroke-width="2"/>
+  <rect x="143" y="372" width="14" height="26" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <line x1="150" y1="398" x2="150" y2="404" stroke="#D85A30" stroke-width="2"/>
+  <path d="M140 404 L160 404 L150 419 Z" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <line x1="140" y1="419" x2="160" y2="419" stroke="#2C2C2A" stroke-width="1.5"/>
+  <line x1="161" y1="409" x2="171" y2="402" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="161" y1="415" x2="171" y2="408" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5"><path d="M150 419 L150 432 M140 432 L160 432 M144 436 L156 436 M148 440 L152 440"/></g>
+  <text x="163" y="390" font-size="12" fill="#993C1D">100 Ω</text>
+  <text x="180" y="416" font-size="12" font-weight="600" fill="#712B13">LED</text>
+
   <!-- test button (normally open) from GPIO12 to ground -->
   <path d="M220 334 L255 334 L255 368" fill="none" stroke="#D85A30" stroke-width="2"/>
   <g fill="none" stroke="#2C2C2A" stroke-width="1.5">
@@ -97,13 +110,13 @@
   <g font-size="12" fill="#5F5E5A">
     <text x="300" y="380" font-size="12" fill="#534AB7">With two 1-channel modules (HW-027):</text>
     <text x="300" y="396" font-size="12" fill="#534AB7">T2 = T1 of module B</text>
-    <text x="40" y="442">Red 3.3 V · grey ground · green transmit</text>
-    <text x="40" y="460">purple receive · amber pull-up (always on)</text>
-    <text x="40" y="486">MAX3232 on 3.3 V, never 5 V.</text>
-    <text x="40" y="510">Only pins 2 and 3 go to the cockpit. The 4.7 kΩ</text>
-    <text x="40" y="528">replaces the resistor inside the Daum PC cable:</text>
-    <text x="40" y="546">T2OUT pulls pin 2 up, the cockpit pulls it down.</text>
-    <text x="40" y="570">Dashed: optional diode 3 → 2 (ring to pin 2), protects the cockpit.</text>
-    <text x="40" y="588">Test button GPIO12 → GND, no pull-up resistor (strapping pin).</text>
+    <text x="40" y="472">Red 3.3 V · grey ground · green transmit</text>
+    <text x="40" y="490">purple receive · amber pull-up (always on)</text>
+    <text x="40" y="516">MAX3232 on 3.3 V, never 5 V.</text>
+    <text x="40" y="540">Only pins 2 and 3 go to the cockpit. The 4.7 kΩ</text>
+    <text x="40" y="558">replaces the resistor inside the Daum PC cable:</text>
+    <text x="40" y="576">T2OUT pulls pin 2 up, the cockpit pulls it down.</text>
+    <text x="40" y="600">Dashed: optional diode 3 → 2 (ring to pin 2), protects the cockpit.</text>
+    <text x="40" y="618">Test button GPIO12 → GND, no pull-up resistor (strapping pin). LED: GPIO2 → 100 Ω → GND.</text>
   </g>
 </svg>

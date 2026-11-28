@@ -40,6 +40,30 @@ Behaviour worth knowing:
 - While the cockpit isn't pedalled, the reported power is 0 W.
 - Simulation mode (grade) and resistance levels are not supported yet.
 
+### What the app side needs
+
+The bridge speaks **Bluetooth Low Energy (LE)** only, like every smart trainer. The PC, phone or tablet running
+the training app needs:
+
+- **Bluetooth 4.0 or newer with LE support** and the **central role** (it connects to the bridge). Classic-only
+  Bluetooth 2.x/3.x adapters, as found in older desktops, don't work – even if headphones and phones pair fine
+  with them. Seen here on an older desktop: Windows lists a "Generic Bluetooth Adapter", but LE is missing.
+- For a PC without it: a USB Bluetooth stick with Bluetooth 5.x, e.g. **TP-Link UB500** (Realtek chip, plug and
+  play on Windows 10/11, no extra driver). Cheap "CSR 5.0" clones often cause trouble on Windows.
+- **Only one Bluetooth adapter is active** in Windows: disable the old one in Device Manager, then pair
+  headphones, phone etc. again with the new stick.
+- **Don't pair the bridge** in the Windows or phone Bluetooth settings – the app finds and connects it by
+  itself. A pairing made there can get in the way.
+- ErgoWattControl **v2.3.1 or newer** (earlier versions lost the connection on Windows 11 right after
+  connecting).
+
+To check a Windows PC, run [tools/bt-diagnose.ps1](tools/bt-diagnose.ps1) in Windows PowerShell 5.1:
+```
+powershell -ExecutionPolicy Bypass -File tools\bt-diagnose.ps1
+```
+It needs `Bluetooth LE: True` and `Central-Rolle: True`, and shows whether Windows knows an "ErgoBridge" and
+whether it is (unnecessarily) paired.
+
 ## Hardware
 
 - ESP32 dev board (ESP32-WROOM-32 / `esp32dev`)
