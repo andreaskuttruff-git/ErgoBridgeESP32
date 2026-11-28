@@ -1,10 +1,13 @@
 // ErgoBridge firmware entry point: the cockpit task (connect, poll, set power), Bluetooth LE (FTMS, Cycling Power,
-// Heart Rate) and a serial console.
+// Heart Rate), the front panel (test button, LED) and a serial console.
 
 #include <Arduino.h>
 
+#include <atomic>
+
 #include "BleBridge.h"
 #include "DaumBike.h"
+#include "Panel.h"
 #include "SimulatedCockpit.h"
 
 namespace {
@@ -14,6 +17,11 @@ constexpr int CockpitRxPin = 16;
 constexpr int CockpitTxPin = 17;
 constexpr uint32_t CockpitBaud = 9600;
 constexpr uint32_t StatusEveryMs = 10000;
+/// Test button to GND (internal pull-up). GPIO12 is a strapping pin (flash voltage): only ever pull it to GND.
+constexpr int TestButtonPin = 12;
+/// Red panel LED to GND through 100 Ohm.
+constexpr int LedPin = 2;
+constexpr uint32_t SignalTestStatusEveryMs = 2000;
 
 class ArduinoClock : public daum::Clock {
 public:
@@ -55,12 +63,52 @@ private:
     HardwareSerial& serial_;
 };
 
-ArduinoClock arduinoClock;
 #ifdef ERGOBRIDGE_SIMULATED_COCKPIT
-daum::SimulatedCockpit cockpitPort;
+constexpr panel::Mode StartMode = panel::Mode::Simulated; // the board alone, without MAX3232 and cockpit
 #else
-UartCockpitPort cockpitPort(Serial2);
+constexpr panel::Mode StartMode = panel::Mode::Normal;
 #endif
+std::atomic<panel::Mode> mode{StartMode};
+
+/// What DaumBike talks to, chosen by the mode: the UART, the simulated cockpit, or - in the signal test, which has the
+/// UART for itself - nothing (no answers, so the bike reports the cockpit missing).
+class ModePort : public daum::CockpitPort {
+public:
+    ModePort(UartCockpitPort& uart, daum::SimulatedCockpit& sim) : uart_(uart), sim_(sim) {}
+
+    void discardInput() override {
+        if (auto* p = current())
+            p->discardInput();
+    }
+    void write(const uint8_t* data, size_t length) override {
+        if (auto* p = current())
+            p->write(data, length);
+    }
+    size_t read(uint8_t* buffer, size_t length, uint32_t timeoutMs) override {
+        auto* p = current();
+        return p ? p->read(buffer, length, timeoutMs) : 0;
+    }
+
+private:
+    daum::CockpitPort* current() {
+        switch (mode.load()) {
+        case panel::Mode::Normal:
+            return &uart_;
+        case panel::Mode::Simulated:
+            return &sim_;
+        default:
+            return nullptr;
+        }
+    }
+
+    UartCockpitPort& uart_;
+    daum::SimulatedCockpit& sim_;
+};
+
+ArduinoClock arduinoClock;
+UartCockpitPort uartPort(Serial2);
+daum::SimulatedCockpit simulatedCockpit;
+ModePort cockpitPort(uartPort, simulatedCockpit);
 
 void logLine(const char* line) {
     Serial.printf("[%7.1f] %s\n", millis() / 1000.0, line);
@@ -68,15 +116,80 @@ void logLine(const char* line) {
 
 daum::DaumBike bike(cockpitPort, arduinoClock, logLine);
 BleBridge ble(bike);
+panel::Button testButton;
+panel::EchoCheck echo;
+std::atomic<bool> echoOk{false};
 
-void cockpitTask(void*) {
-    for (;;) {
-        const uint32_t wait = bike.step();
-        vTaskDelay(pdMS_TO_TICKS(wait > 0 ? wait : 1));
+/// Signal test, one slice: keeps the UART's transmit buffer topped up with 0x55 (an unbroken square wave of
+/// 4.8 kHz on pin 3) and checks what comes back on pin 2.
+void signalTestStep() {
+    static uint32_t lastReport = 0;
+    uint8_t bytes[64];
+    size_t n = 0;
+    while (n < sizeof bytes && Serial2.available() > 0)
+        bytes[n++] = static_cast<uint8_t>(Serial2.read());
+    const uint32_t now = millis();
+    echo.received(bytes, n, now);
+    echoOk = echo.ok(now);
+
+    size_t room = static_cast<size_t>(Serial2.availableForWrite());
+    for (size_t i = 0; i < sizeof bytes; i++)
+        bytes[i] = panel::EchoCheck::TestByte;
+    while (room > 0) {
+        const size_t chunk = room < sizeof bytes ? room : sizeof bytes;
+        Serial2.write(bytes, chunk);
+        room -= chunk;
+    }
+
+    if (now - lastReport >= SignalTestStatusEveryMs) {
+        lastReport = now;
+        Serial.printf("signal test: echo %s (%lu good, %lu wrong bytes so far)\n", echoOk ? "OK" : "missing",
+                      static_cast<unsigned long>(echo.goodBytes()), static_cast<unsigned long>(echo.badBytes()));
     }
 }
 
+void cockpitTask(void*) {
+    uint32_t bikeDueMs = 0;
+    for (;;) {
+        const bool signalTest = mode.load() == panel::Mode::SignalTest;
+        if (static_cast<int32_t>(millis() - bikeDueMs) >= 0) {
+            // In the signal test the bike gets no answers and reports the cockpit missing, like an unplugged one.
+            const uint32_t wait = bike.step();
+            bikeDueMs = millis() + (wait > 0 ? wait : 1);
+        }
+        if (signalTest) {
+            signalTestStep();
+            vTaskDelay(pdMS_TO_TICKS(10));
+        } else {
+            const int32_t wait = static_cast<int32_t>(bikeDueMs - millis());
+            vTaskDelay(pdMS_TO_TICKS(wait > 0 ? wait : 1));
+        }
+    }
+}
+
+void setMode(panel::Mode next) {
+    const panel::Mode previous = mode.exchange(next);
+    if (previous == next)
+        return;
+    if (next == panel::Mode::SignalTest) {
+        echo.reset();
+        echoOk = false;
+    }
+    Serial.printf("[%7.1f] mode: %s\n", millis() / 1000.0, panel::modeName(next));
+}
+
+/// Test button and LED; called from loop() every 20 ms.
+void updatePanel() {
+    const uint32_t now = millis();
+    if (testButton.update(digitalRead(TestButtonPin) == LOW, now))
+        setMode(panel::nextMode(mode.load()));
+    const panel::Mode m = mode.load();
+    const bool cockpit = m != panel::Mode::SignalTest && bike.snapshot().connected;
+    digitalWrite(LedPin, panel::ledOn(m, cockpit, echoOk.load(), now) ? HIGH : LOW);
+}
+
 void printStatus() {
+    Serial.printf("mode: %s\n", panel::modeName(mode.load()));
     const uint16_t controller = ble.controller();
     if (controller == ftms::TrainerControl::NoConnection)
         Serial.printf("ble: %u connected, no app in control\n", ble.connectedCount());
@@ -93,7 +206,7 @@ void printStatus() {
                   s.data.program);
 }
 
-/// Console commands (115200 baud): "w 150" sets 150 W, "s" prints the status.
+/// Console commands (115200 baud): "w 150" sets 150 W, "s" prints the status, "t" = next mode (like the test button).
 void handleConsole() {
     static char line[32];
     static size_t length = 0;
@@ -112,8 +225,10 @@ void handleConsole() {
             Serial.printf("target %d W\n", bike.targetWatt());
         } else if (line[0] == 's') {
             printStatus();
+        } else if (line[0] == 't') {
+            setMode(panel::nextMode(mode.load()));
         } else if (line[0] != '\0') {
-            Serial.println("commands: w <watt> = set power, s = status");
+            Serial.println("commands: w <watt> = set power, s = status, t = next mode");
         }
     }
 }
@@ -123,13 +238,13 @@ void handleConsole() {
 void setup() {
     Serial.begin(ConsoleBaud);
     delay(200);
-#ifdef ERGOBRIDGE_SIMULATED_COCKPIT
-    cockpitPort.enableLive(arduinoClock);
-    Serial.println("ErgoBridge - simulated cockpit");
-#else
-    cockpitPort.begin();
-    Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX)");
-#endif
+    pinMode(TestButtonPin, INPUT_PULLUP);
+    pinMode(LedPin, OUTPUT);
+    digitalWrite(LedPin, LOW);
+    simulatedCockpit.enableLive(arduinoClock);
+    uartPort.begin();
+    Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX), test button GPIO12, LED GPIO2");
+    Serial.printf("mode: %s\n", panel::modeName(mode.load()));
     // Core 1: the cockpit; core 0 is left to the Bluetooth stack.
     xTaskCreatePinnedToCore(cockpitTask, "cockpit", 6144, nullptr, 2, nullptr, 1);
     ble.begin();
@@ -138,6 +253,7 @@ void setup() {
 void loop() {
     static uint32_t lastStatus = 0;
     handleConsole();
+    updatePanel();
     ble.update(millis());
     if (millis() - lastStatus >= StatusEveryMs) {
         lastStatus = millis();
