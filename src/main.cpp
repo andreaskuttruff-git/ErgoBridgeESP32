@@ -188,8 +188,16 @@ void updatePanel() {
     digitalWrite(LedPin, panel::ledOn(m, cockpit, echoOk.load(), now) ? HIGH : LOW);
 }
 
+TaskHandle_t cockpitTaskHandle = nullptr;
+
 void printStatus() {
     Serial.printf("mode: %s\n", panel::modeName(mode.load()));
+    // Free heap now and its low-water mark since start, plus the cockpit task's unused stack: a leak shows as a
+    // steadily falling heap over hours.
+    Serial.printf("memory: heap %lu free (min %lu), largest block %lu, cockpit stack %lu unused\n",
+                  static_cast<unsigned long>(ESP.getFreeHeap()), static_cast<unsigned long>(ESP.getMinFreeHeap()),
+                  static_cast<unsigned long>(ESP.getMaxAllocHeap()),
+                  static_cast<unsigned long>(cockpitTaskHandle ? uxTaskGetStackHighWaterMark(cockpitTaskHandle) : 0));
     const uint16_t controller = ble.controller();
     if (controller == ftms::TrainerControl::NoConnection)
         Serial.printf("ble: %u connected, no app in control\n", ble.connectedCount());
@@ -246,7 +254,7 @@ void setup() {
     Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX), test button GPIO12, LED GPIO2");
     Serial.printf("mode: %s\n", panel::modeName(mode.load()));
     // Core 1: the cockpit; core 0 is left to the Bluetooth stack.
-    xTaskCreatePinnedToCore(cockpitTask, "cockpit", 6144, nullptr, 2, nullptr, 1);
+    xTaskCreatePinnedToCore(cockpitTask, "cockpit", 6144, nullptr, 2, &cockpitTaskHandle, 1);
     ble.begin();
 }
 
