@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="750" viewBox="0 0 680 750" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>ErgoBridge wiring as built: two one-channel MAX3232 modules</title>
+  <desc>The ErgoBridge as built: an ESP32 DevKitC with two HW-027 one-channel MAX3232 modules. Module A: VCC to 3V3, GND, T1IN from GPIO17, R1OUT to GPIO16, T1OUT to pin 3 and R1IN to pin 2 of a male DB9 that plugs onto the cockpit's female connector. Module B: VCC, GND, T1IN tied to GND, T1OUT through 4.7 kOhm to pin 2 as the pull-up. A pluggable diode from pin 3 (anode) to pin 2 (cathode) protects the cockpit. Pin 5 stays free, the cockpit gets no ground. Panel: red LED with 100 Ohm on GPIO2, black BOOT button on GPIO0, green test button on GPIO12 (no pull-up resistor, strapping pin), 10 uF capacitor from EN to GND.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="750" fill="#FFFFFF"/>
+
+  <!-- USB power supply (or the PC's USB port while flashing) -->
+  <rect x="40" y="16" width="170" height="50" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+  <text x="125" y="36" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">USB power supply 5 V</text>
+  <text x="125" y="54" text-anchor="middle" font-size="12" fill="#5F5E5A">or PC (flashing, log)</text>
+  <line x1="125" y1="66" x2="125" y2="108" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="133" y="92" font-size="12" fill="#5F5E5A">USB through the housing to Micro-USB</text>
+
+  <g transform="translate(0,70)">
+  <!-- ESP32 -->
+  <rect x="40" y="40" width="170" height="200" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text x="125" y="60" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">ESP32 DevKitC</text>
+  <g font-size="12" fill="#0F6E56" text-anchor="end">
+    <text x="202" y="74">3V3</text>
+    <text x="202" y="114">GPIO17 (TX2)</text>
+    <text x="202" y="154">GPIO16 (RX2)</text>
+    <text x="202" y="204">GND</text>
+  </g>
+  <g font-size="12" fill="#0F6E56" text-anchor="middle">
+    <text x="60" y="230">G2</text>
+    <text x="100" y="230">G0</text>
+    <text x="140" y="230">G12</text>
+    <text x="180" y="230">EN</text>
+  </g>
+
+  <!-- Module A -->
+  <rect x="300" y="50" width="140" height="150" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="370" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Module A (HW-027)</text>
+  <g font-size="12" fill="#534AB7">
+    <text x="308" y="89">VCC +</text>
+    <text x="308" y="114">T1IN</text>
+    <text x="308" y="154">R1OUT</text>
+    <text x="308" y="184">GND −</text>
+  </g>
+  <g font-size="12" fill="#534AB7" text-anchor="end">
+    <text x="432" y="114">T1OUT</text>
+    <text x="432" y="154">R1IN</text>
+  </g>
+
+  <!-- Module B -->
+  <rect x="300" y="220" width="140" height="100" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="370" y="238" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">Module B (HW-027)</text>
+  <g font-size="12" fill="#534AB7">
+    <text x="308" y="259">VCC +</text>
+    <text x="308" y="284">T1IN</text>
+    <text x="308" y="309">GND −</text>
+  </g>
+  <text x="432" y="284" text-anchor="end" font-size="12" fill="#534AB7">T1OUT</text>
+
+  <!-- DB9 -->
+  <!-- D-sub shell, seen from the front: wide row (pins 1-5) left, narrow row (6-9) right -->
+  <text x="605" y="66" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">DB9 male</text>
+  <path d="M583 76 L627 88 L627 172 L583 184 Z" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2" stroke-linejoin="round"/>
+  <g stroke="#5F5E5A" stroke-width="1" fill="#FFFFFF">
+    <circle cx="596" cy="90" r="3.5"/><circle cx="596" cy="110" r="3.5"/><circle cx="596" cy="170" r="3.5"/>
+    <circle cx="614" cy="100" r="3.5"/><circle cx="614" cy="120" r="3.5"/><circle cx="614" cy="140" r="3.5"/><circle cx="614" cy="160" r="3.5"/>
+  </g>
+  <circle cx="596" cy="130" r="3.5" fill="#1D9E75" stroke="#1D9E75"/>
+  <circle cx="596" cy="150" r="3.5" fill="#7F77DD" stroke="#7F77DD"/>
+  <g font-size="10" fill="#5F5E5A">
+    <text x="602" y="93">5</text><text x="602" y="113">4</text><text x="602" y="133" font-weight="600" fill="#2C2C2A">3</text>
+    <text x="602" y="153" font-weight="600" fill="#2C2C2A">2</text><text x="602" y="173">1</text>
+    <text x="620" y="103">9</text><text x="620" y="123">8</text><text x="620" y="143">7</text><text x="620" y="163">6</text>
+  </g>
+  <g font-size="12" fill="#5F5E5A">
+    <text x="575" y="204">only 2 and 3,</text>
+    <text x="575" y="220">pin 5 free</text>
+    <text x="575" y="238">→ cockpit (female)</text>
+  </g>
+
+  <!-- 3V3 -->
+  <path d="M210 70 L260 70 L260 255 L300 255 M260 85 L300 85" fill="none" stroke="#E24B4A" stroke-width="2"/>
+  <circle cx="260" cy="85" r="3" fill="#E24B4A"/>
+  <!-- GND -->
+  <path d="M210 200 L225 200 M300 180 L225 180 L225 520 M225 280 L300 280 M225 305 L300 305 M60 520 L577 520 M60 470 L60 520 M302 466 L302 520 M442 466 L442 520 M577 458 L577 520" fill="none" stroke="#888780" stroke-width="2" stroke-dasharray="5 3"/>
+  <g fill="#888780">
+    <circle cx="225" cy="200" r="3"/><circle cx="225" cy="280" r="3"/><circle cx="225" cy="305" r="3"/>
+    <circle cx="225" cy="520" r="3"/><circle cx="302" cy="520" r="3"/><circle cx="442" cy="520" r="3"/>
+  </g>
+  <!-- transmit / receive -->
+  <line x1="210" y1="110" x2="298" y2="110" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M440 110 L566 110 L566 130 L590 130" fill="none" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="300" y1="150" x2="212" y2="150" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="592" y1="150" x2="442" y2="150" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- pull-up -->
+  <path d="M440 280 L480 280 M510 280 L535 280 L535 150" fill="none" stroke="#BA7517" stroke-width="2"/>
+  <rect x="480" y="273" width="30" height="14" rx="2" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+  <text x="495" y="304" text-anchor="middle" font-size="12" fill="#854F0B">4.7 kΩ</text>
+  <circle cx="535" cy="150" r="3" fill="#BA7517"/>
+  <!-- diode -->
+  <line x1="465" y1="110" x2="465" y2="122" stroke="#5F5E5A" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M458 122 L472 122 L465 136 Z" fill="none" stroke="#5F5E5A" stroke-width="1.2"/>
+  <line x1="458" y1="137" x2="472" y2="137" stroke="#5F5E5A" stroke-width="1.5"/>
+  <line x1="465" y1="137" x2="465" y2="150" stroke="#5F5E5A" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <circle cx="465" cy="110" r="3" fill="#5F5E5A"/><circle cx="465" cy="150" r="3" fill="#5F5E5A"/>
+  <text x="477" y="134" font-size="12" fill="#5F5E5A">1N4004</text>
+  <!-- panel wires -->
+  <path d="M60 240 L60 405 M100 240 L100 380 L302 380 L302 444 M140 240 L140 365 L442 365 L442 444 M180 240 L180 350 L577 350 L577 441" fill="none" stroke="#D85A30" stroke-width="2"/>
+
+  <!-- push buttons (IEC, normally open): BOOT on GPIO0, test on GPIO12, both to GND -->
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5">
+    <path d="M302 466 L292 447"/>
+    <path d="M297 456.5 L282 456.5" stroke-dasharray="2 2" stroke-width="1.2"/>
+    <path d="M282 451 L282 462"/>
+    <path d="M442 466 L432 447"/>
+    <path d="M437 456.5 L422 456.5" stroke-dasharray="2 2" stroke-width="1.2"/>
+    <path d="M422 451 L422 462"/>
+  </g>
+  <g fill="#2C2C2A"><circle cx="302" cy="444" r="2"/><circle cx="302" cy="466" r="2"/><circle cx="442" cy="444" r="2"/><circle cx="442" cy="466" r="2"/></g>
+  <text x="312" y="453" font-size="14" font-weight="600" fill="#712B13">BOOT (black)</text>
+  <text x="312" y="469" font-size="12" fill="#993C1D">GPIO0 – GND</text>
+  <text x="452" y="453" font-size="14" font-weight="600" fill="#712B13">Test (green)</text>
+  <text x="452" y="469" font-size="12" fill="#993C1D">GPIO12 – GND</text>
+  <text x="452" y="485" font-size="12" fill="#993C1D">no pull-up resistor!</text>
+
+  <!-- 100 Ohm resistor and red LED, GPIO2 to GND (IEC symbols) -->
+  <rect x="53" y="405" width="14" height="32" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <text x="76" y="425" font-size="12" fill="#993C1D">100 Ω</text>
+  <line x1="60" y1="437" x2="60" y2="452" stroke="#D85A30" stroke-width="2"/>
+  <path d="M49 452 L71 452 L60 470 Z" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <line x1="49" y1="470" x2="71" y2="470" stroke="#2C2C2A" stroke-width="1.5"/>
+  <line x1="72" y1="459" x2="83" y2="451" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="72" y1="466" x2="83" y2="458" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="90" y="458" font-size="14" font-weight="600" fill="#712B13">LED red</text>
+  <text x="90" y="474" font-size="12" fill="#993C1D">GPIO2 – GND</text>
+
+  <!-- 10 uF electrolytic capacitor, EN to GND (IEC symbol: open plate +, filled plate -) -->
+  <rect x="562" y="441" width="30" height="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <rect x="562" y="453" width="30" height="5" fill="#2C2C2A" stroke="#2C2C2A" stroke-width="1.2"/>
+  <text x="553" y="446" text-anchor="middle" font-size="13" fill="#2C2C2A">+</text>
+  <text x="602" y="446" font-size="14" font-weight="600" fill="#712B13">10 µF</text>
+  <text x="602" y="463" font-size="12" fill="#993C1D">EN – GND</text>
+
+  <!-- legend -->
+  <g stroke-width="2" fill="none">
+    <path d="M40 552 L64 552" stroke="#E24B4A"/>
+    <path d="M130 552 L154 552" stroke="#888780" stroke-dasharray="5 3"/>
+    <path d="M220 552 L244 552" stroke="#1D9E75"/>
+    <path d="M320 552 L344 552" stroke="#7F77DD"/>
+    <path d="M420 552 L444 552" stroke="#BA7517"/>
+    <path d="M510 552 L534 552" stroke="#D85A30"/>
+  </g>
+  <g font-size="12" fill="#5F5E5A">
+    <text x="70" y="556">3.3 V</text>
+    <text x="160" y="556">GND</text>
+    <text x="250" y="556">transmit</text>
+    <text x="350" y="556">receive</text>
+    <text x="450" y="556">pull-up</text>
+    <text x="540" y="556">panel</text>
+  </g>
+
+  <!-- notes -->
+  <rect x="40" y="572" width="600" height="96" rx="8" fill="none" stroke="#B4B2A9" stroke-width="0.8"/>
+  <g font-size="12" fill="#5F5E5A">
+    <text x="52" y="592" font-size="13" font-weight="600" fill="#2C2C2A">HW-027 pads (arrows on the board, measured at 3.3 V)</text>
+    <text x="52" y="612">T1OUT: arrow away from the chip, side of chip pin 1, about −5.5 V · R1IN: arrow to the chip, same side, ~0 V</text>
+    <text x="52" y="630">R1OUT: arrow away from the chip, other side, ~3.3 V · T1IN: arrow to the chip, other side</text>
+    <text x="52" y="648">Only pins 2 and 3 go to the cockpit. Diode pluggable: out for the PC loop test (null-modem).</text>
+    <text x="52" y="662">Check before the cockpit: pin 3 about −6 V, pin 2 about +2.5 V against GND.</text>
+  </g>
+  </g>
+</svg>
