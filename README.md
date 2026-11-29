@@ -176,33 +176,13 @@ signal test: echo OK (5770 good, 0 wrong bytes so far)
 `tools/cockpit_sim.py` plays the Daum cockpit on a PC COM port. With it the whole chain can be tested without
 the ergometer: app → Bluetooth → bridge → RS232 → PC and back.
 
-1. **Pull the protection diode** (if fitted between pins 2 and 3): the PC drives pin 2 itself, and the diode
-   would short the two transmit lines.
-2. Connect bridge DB9 → female/female gender changer → **null-modem** cable → PC COM port. A null-modem cable
-   crosses pins 2 and 3; a straight cable doesn't work here.
-3. Power the bridge by USB **from the same PC** – the cockpit cable has no ground, the common ground comes over
-   USB.
-4. Start the simulator (needs `pyserial`, e.g. the Python of PlatformIO):
-   ```
-   python tools/cockpit_sim.py COM1        # until Ctrl+C
-   python tools/cockpit_sim.py COM1 900    # or for 900 s
-   ```
-5. Within a few seconds the bridge sets up the "cockpit" (address, type 8008, program 0, start) and polls it;
-   the LED goes steady. Then connect an app (ErgoWattControl: device "Bluetooth smart trainer (FTMS)") and
-   change the power.
+![Loop test wiring: PC with ErgoWattControl, console and cockpit simulator; USB and Bluetooth to the bridge; bridge DB9 through a gender changer and a null-modem cable to COM1](docs/loop-test.svg)
 
-The simulator logs every command except the polls, each Set_Watt, and a summary every 5 s:
-```
-[17:15:50] Check_Address 11
-[17:15:50] Get_Version 73 07
-[17:15:50] Set_Program 23 07 00
-[17:15:50] Start 21 07
-[17:17:07] Set_Watt 150 W
-[17:17:09] power now 150 W
-[17:17:12] requests: Check_Address 3, Start 1, Set_Program 1, Run_Data 186, Set_Watt 15, Get_Version 1; unknown bytes 0; 150 W 94 rpm 122 bpm
-```
-"unknown bytes" should stay at 0; anything else points to a wiring or level problem. Put the diode back before
-going to the cockpit.
+In short: pull the protection diode, connect bridge → female/female gender changer → **null-modem** cable → PC COM
+port, power the bridge by USB from the same PC, then run `python tools/cockpit_sim.py COM1` and connect the app.
+`unknown bytes` in the simulator's summary must stay 0. Put the diode back before going to the cockpit.
+
+The full procedure, the expected output, troubleshooting and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 
 ## Build
 

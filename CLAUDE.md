@@ -2,7 +2,9 @@
 
 ESP32 firmware that turns the RS232 cockpit of a Daum ergo_bike 8008 TRS into a Bluetooth LE smart trainer (FTMS,
 Cycling Power, Heart Rate). Overview, wiring and test mode: [README.md](README.md). Flashing, checking and
-troubleshooting, including commands for scripted use: [docs/flashing.md](docs/flashing.md).
+troubleshooting, including commands for scripted use: [docs/flashing.md](docs/flashing.md). The whole chain without
+the ergometer (app → Bluetooth → bridge → RS232 → simulated cockpit on a PC COM port), with wiring, expected output
+and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 
 ## Layout
 
@@ -15,7 +17,7 @@ troubleshooting, including commands for scripted use: [docs/flashing.md](docs/fl
 - `test/test_*`: Unity tests for the three libraries; they run on the PC.
 - `tools/cockpit_sim.py`: the simulated cockpit on a PC COM port, for a loop test without the bike.
 - `tools/bt-diagnose.ps1`: checks Bluetooth LE support on a Windows PC.
-- `docs/`: the wiring SVGs, the photos, and flashing.md.
+- `docs/`: the wiring SVGs (`wiring*.svg`, `loop-test.svg`), the photos, `flashing.md`, and `loop-test.md`.
 
 The PC app on the other end is ErgoWattControl, a separate repository.
 
@@ -26,6 +28,19 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 - Native tests: `pio test -e native`. On Windows put `C:\msys64\ucrt64\bin` first on the PATH: another gcc found
   earlier (Free Pascal's) fails with "stdio.h: No such file or directory".
 - Hardware-independent logic belongs in `lib/` with a native test, not in `main.cpp`.
+- After firmware changes that touch the cockpit or BLE path, run the loop test ([docs/loop-test.md](docs/loop-test.md)).
+  It needs:
+  - the bridge's protection diode pulled;
+  - a null-modem cable to the PC's COM port;
+  - USB from the same PC;
+  - `python tools/cockpit_sim.py COM1`, using PlatformIO's Python, which has pyserial.
+
+  With the app ([semi-automatic test](docs/loop-test.md#semi-automatic-test-with-ergowattcontrol)), the split is:
+  you run the simulator and read the logs; the owner operates ErgoWattControl, which has no remote control.
+  ErgoWattControl writes its log to `%APPDATA%\ErgoWattControl\ErgoWattControl.log`.
+
+  Before starting, ask the owner whether the diode is out. A pass means `unknown bytes 0` in every summary of the
+  simulator, and the bridge reporting the power that was set.
 
 ## Hardware facts that are easy to get wrong
 
