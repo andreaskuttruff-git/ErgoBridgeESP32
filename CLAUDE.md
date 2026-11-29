@@ -55,5 +55,4 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 
 - Commit messages in English.
 - Commit and push only when asked.
-- The `.vs/` folder is Visual Studio's; never commit it.
 - Physical steps belong to the owner: driver installs, cables, the diode, the buttons. Ask, don't work around.
