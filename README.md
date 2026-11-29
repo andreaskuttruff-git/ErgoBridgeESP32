@@ -135,6 +135,8 @@ arrives from the cockpit; a bare 3.3 V TTL connection without the MAX3232 doesn'
 - Check with power on, before plugging into the cockpit: pin 3 about −6 V and pin 2 about +2.5 V against the
   bridge's GND (pin 2 is the pull-up against the receiver's ~5 kΩ input). Swapped values mean pins 2 and 3 are
   swapped.
+- Before the first power-up: the continuity and short-circuit checklist [docs/checklist.md](docs/checklist.md),
+  printable as [docs/checklist.html](docs/checklist.html) (A4, boxes to tick, fields for measured values).
 - MAX3232 modules label their TTL pins inconsistently (TXD/RXD from either side); swapped RX/TX does no harm,
   there is just no answer.
 - Testing on a PC without the cockpit: leave out the MAX3232 and connect GPIO16/17 and GND straight to a 3.3 V

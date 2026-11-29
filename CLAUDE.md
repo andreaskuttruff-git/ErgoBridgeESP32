@@ -17,7 +17,8 @@ and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 - `test/test_*`: Unity tests for the three libraries; they run on the PC.
 - `tools/cockpit_sim.py`: the simulated cockpit on a PC COM port, for a loop test without the bike.
 - `tools/bt-diagnose.ps1`: checks Bluetooth LE support on a Windows PC.
-- `docs/`: the wiring SVGs (`wiring*.svg`, `loop-test.svg`), the photos, `flashing.md`, and `loop-test.md`.
+- `docs/`: the wiring SVGs (`wiring*.svg`, `loop-test.svg`), the photos, `flashing.md`, `loop-test.md`, and the
+  continuity and short-circuit checklist (`checklist.md`, printable `checklist.html`; keep both in step).
 
 The PC app on the other end is ErgoWattControl, a separate repository.
 
@@ -50,6 +51,8 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 - The protection diode, pin 3 to pin 2, stays in for the cockpit but must be pulled for a loop test on a PC COM
   port. The PC idles at −12 V, so the diode would conduct all the time.
 - GPIO12 is a strapping pin: no external pull-up, ever.
+- After soldering on the board, the owner goes through [docs/checklist.md](docs/checklist.md) before power goes on.
+  Measured faults so far were swapped pins 2/3 at the DB9 and a loose USB contact.
 
 ## Working rules
 

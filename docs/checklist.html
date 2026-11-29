@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ErgoBridge checklist</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000; background: #fff; margin: 0 auto; max-width: 190mm; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  h2 { font-size: 11.5pt; margin: 5mm 0 1.5mm; border-bottom: 1px solid #000; }
+  p.hint { margin: 0 0 2mm; font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #555; padding: 1.3mm 1.8mm; vertical-align: top; text-align: left; }
+  th { background: #e6e6e6; font-size: 9pt; }
+  td.nr { width: 7mm; text-align: center; }
+  td.ok, th.ok { width: 9mm; text-align: center; }
+  td.mw, th.mw { width: 22mm; }
+  td.soll { width: 32mm; }
+  .sub td { background: #f3f3f3; font-weight: bold; }
+  .pos td { padding: 0.8mm 1.8mm; }
+  .note { font-size: 8.5pt; color: #333; }
+  .grid { display: flex; gap: 4mm; }
+  .grid > div { flex: 1; }
+  @media print { a { color: #000; text-decoration: none; } }
+</style>
+</head>
+<body>
+<h1>ErgoBridge – continuity and short-circuit check</h1>
+<p class="hint">For the bridge as built (<code>docs/wiring-two-modules.svg</code>): ESP32 DevKitC on female headers, two HW-027 modules.
+ESP32 removed · no power · diode pulled (except part D) · measure at the female headers or the solder points underneath.
+Header row 1 counts from CLK, row 2 from V5 (ESP32 DevKitC, 38 pins). Date: ____________</p>
+
+<table class="pos">
+<tr><th>Signal</th><th>Position</th><th>Signal</th><th>Position</th><th>Signal</th><th>Position</th></tr>
+<tr><td>G2</td><td>row 1, 5th</td><td>G17</td><td>row 1, 9th</td><td>GND</td><td>row 2, 6th</td></tr>
+<tr><td>G0</td><td>row 1, 6th</td><td>V5</td><td>row 2, 1st</td><td>EN</td><td>row 2, 18th</td></tr>
+<tr><td>G16</td><td>row 1, 8th</td><td>G12</td><td>row 2, 7th</td><td>3V3</td><td>row 2, 19th</td></tr>
+</table>
+
+<h2>A. Continuity – must beep or show the value</h2>
+<table>
+<tr><th>No</th><th>From</th><th>To</th><th>Expected</th><th class="mw">Measured</th><th class="ok">OK</th></tr>
+<tr class="sub"><td colspan="6">Supply</td></tr>
+<tr><td class="nr">A1</td><td>3V3</td><td>+ module A</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A2</td><td>3V3</td><td>+ module B</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A3</td><td>GND</td><td>− module A</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A4</td><td>GND</td><td>− module B</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A5</td><td>GND</td><td>T1IN module B (arrow to the chip, side without pin 1)</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr class="sub"><td colspan="6">Serial lines</td></tr>
+<tr><td class="nr">A6</td><td>G17</td><td>T1IN module A</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A7</td><td>G16</td><td>R1OUT module A</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A8</td><td>T1OUT module A</td><td>diode socket, anode side (→ DB9 pin 3)</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A9</td><td>R1IN module A</td><td>diode socket, cathode side (→ DB9 pin 2)</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A10</td><td>T1OUT module B</td><td>R1IN module A</td><td class="soll">about 4.7 kΩ</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A11</td><td>diode socket, anode side</td><td>DB9 pin 3</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A12</td><td>diode socket, cathode side</td><td>DB9 pin 2</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr class="sub"><td colspan="6">Panel</td></tr>
+<tr><td class="nr">A13</td><td>G2</td><td>LED header pin 1</td><td class="soll">about 100 Ω</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A14</td><td>LED header pin 2</td><td>GND</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A15</td><td>G0</td><td>BOOT header pin 1</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A16</td><td>BOOT header pin 2</td><td>GND</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A17</td><td>G12</td><td>test header pin 1</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A18</td><td>test header pin 2</td><td>GND</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A19</td><td>EN</td><td>capacitor + (at its solder point)</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">A20</td><td>capacitor −</td><td>GND</td><td class="soll">continuity</td><td></td><td class="ok">☐</td></tr>
+</table>
+
+<h2>B. Short circuit – must NOT beep</h2>
+<table>
+<tr><th>No</th><th>Between</th><th>And</th><th>Expected</th><th class="mw">Measured</th><th class="ok">OK</th></tr>
+<tr class="sub"><td colspan="6">Supply</td></tr>
+<tr><td class="nr">B1</td><td>3V3</td><td>GND</td><td class="soll">rises, ends in the kΩ range (module capacitors)</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B2</td><td>V5</td><td>3V3</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B3</td><td>V5</td><td>GND</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr class="sub"><td colspan="6">Signals against the supply</td></tr>
+<tr><td class="nr">B4</td><td>G16 · G17 · G2 · G0 · G12</td><td>3V3</td><td class="soll">open (each one)</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B5</td><td>G16 · G17 · G2 · G0 · G12</td><td>GND</td><td class="soll">open (each one)</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B6</td><td>EN</td><td>GND</td><td class="soll">short beep (capacitor charging), then rising</td><td></td><td class="ok">☐</td></tr>
+<tr class="sub"><td colspan="6">Neighbouring header contacts</td></tr>
+<tr><td class="nr">B7</td><td>G16</td><td>G17 · G4</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B8</td><td>G17</td><td>G5</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B9</td><td>G2</td><td>G0 · G15</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B10</td><td>G12</td><td>G14 · GND</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr class="sub"><td colspan="6">RS232 side</td></tr>
+<tr><td class="nr">B11</td><td>diode socket, anode side</td><td>diode socket, cathode side (no diode)</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B12</td><td>T1OUT module A</td><td>3V3 · GND</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B13</td><td>R1IN module A</td><td>3V3</td><td class="soll">open</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B14</td><td>R1IN module A</td><td>GND</td><td class="soll">about 5 kΩ (inside the receiver, fine)</td><td></td><td class="ok">☐</td></tr>
+<tr><td class="nr">B15</td><td>DB9 pin 5</td><td>pin 2 · pin 3 · GND</td><td class="soll">open (pin 5 stays free)</td><td></td><td class="ok">☐</td></tr>
+</table>
+
+<div class="grid">
+<div>
+<h2>C. Visual check</h2>
+<table>
+<tr><th>No</th><th>Item</th><th class="ok">OK</th></tr>
+<tr><td class="nr">C1</td><td>Underside: no bare wires touching each other</td><td class="ok">☐</td></tr>
+<tr><td class="nr">C2</td><td>No solder bridges, especially between the two diode socket contacts</td><td class="ok">☐</td></tr>
+<tr><td class="nr">C3</td><td>The modules don't touch the ESP32's underside</td><td class="ok">☐</td></tr>
+<tr><td class="nr">C4</td><td>The diode's legs touch no other pin</td><td class="ok">☐</td></tr>
+<tr><td class="nr">C5</td><td>Electrolytic capacitor: minus stripe to GND</td><td class="ok">☐</td></tr>
+<tr><td class="nr">C6</td><td>DB9: only pins 2 and 3 wired; pin 5 and all other wires insulated one by one</td><td class="ok">☐</td></tr>
+</table>
+</div>
+<div>
+<h2>D. Diode (diode test, inserted)</h2>
+<table>
+<tr><th>No</th><th>Measurement</th><th>Expected</th><th class="ok">OK</th></tr>
+<tr><td class="nr">D1</td><td>Red on T1OUT A, black on R1IN A</td><td>0.5–0.7 V</td><td class="ok">☐</td></tr>
+<tr><td class="nr">D2</td><td>The other way round</td><td>OL</td><td class="ok">☐</td></tr>
+<tr><td class="nr">D3</td><td>Ring (cathode) on the R1IN / pin 2 side</td><td>visual</td><td class="ok">☐</td></tr>
+</table>
+<h2>E. First power</h2>
+<table>
+<tr><th>No</th><th>Measurement</th><th>Expected</th><th class="ok">OK</th></tr>
+<tr><td class="nr">E1</td><td>Without the ESP32: 3.3 V from a lab supply on 3V3/GND; current limit if the supply has one, otherwise watch its meter</td><td>a few mA</td><td class="ok">☐</td></tr>
+<tr><td class="nr">E2</td><td>DB9 pin 3 (T1OUT A) against GND</td><td>about −5.5 to −6 V</td><td class="ok">☐</td></tr>
+<tr><td class="nr">E3</td><td>DB9 pin 2 (R1IN A) against GND</td><td>about +2.5 V</td><td class="ok">☐</td></tr>
+<tr><td class="nr">E4</td><td>With the ESP32, USB power only: pin 3 / pin 2 again</td><td>−6 V / +2.5 V</td><td class="ok">☐</td></tr>
+</table>
+</div>
+</div>
+<p class="note">E3: pin 2 is the 4.7 kΩ pull-up from module B against the receiver's ~5 kΩ input, so about half of +5.5 V, not +5 V.
+Pin 3 at +2.5 V and pin 2 at −6 V means pins 2 and 3 are swapped at the DB9.
+Never power from the lab supply and USB at the same time. Put the ESP32 on only after part E1–E3.</p>
+</body>
+</html>
