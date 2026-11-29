@@ -1,0 +1,44 @@
+# ErgoBridge - notes for Claude
+
+ESP32 firmware that turns the RS232 cockpit of a Daum ergo_bike 8008 TRS into a Bluetooth LE smart trainer (FTMS,
+Cycling Power, Heart Rate). Overview, wiring and test mode: [README.md](README.md). Flashing, checking and
+troubleshooting, including commands for scripted use: [docs/flashing.md](docs/flashing.md).
+
+## Layout
+
+- `src/main.cpp`: entry point. The cockpit task, the front panel (test button GPIO12, LED GPIO2), the serial
+  console (`w <watt>`, `s`, `t`), the status block every 10 s.
+- `src/BleBridge.*`: the BLE services (NimBLE).
+- `lib/daum`: the cockpit protocol (`DaumCockpit`), the polling and power logic (`DaumBike`), and `SimulatedCockpit`.
+- `lib/ftms`: FTMS encoding, and who is in control of the trainer.
+- `lib/panel`: the modes, button debouncing, echo check for the signal test, and the LED pattern.
+- `test/test_*`: Unity tests for the three libraries; they run on the PC.
+- `tools/cockpit_sim.py`: the simulated cockpit on a PC COM port, for a loop test without the bike.
+- `tools/bt-diagnose.ps1`: checks Bluetooth LE support on a Windows PC.
+- `docs/`: the wiring SVGs, the photos, and flashing.md.
+
+The PC app on the other end is ErgoWattControl, a separate repository.
+
+## Build, flash, test
+
+- Always name the environment. `default_envs` is `esp32-sim`, the simulator build. The bridge gets
+  `pio run -e esp32 -t upload --upload-port <port>`.
+- Native tests: `pio test -e native`. On Windows put `C:\msys64\ucrt64\bin` first on the PATH: another gcc found
+  earlier (Free Pascal's) fails with "stdio.h: No such file or directory".
+- Hardware-independent logic belongs in `lib/` with a native test, not in `main.cpp`.
+
+## Hardware facts that are easy to get wrong
+
+- The cockpit gets only DB9 pins 2 and 3. **Pin 5 stays free**, so the cockpit gets no ground.
+- Against the bridge's GND, pin 3 shows about −6 V and pin 2 about +2.5 V (the 4.7 kΩ pull-up against the MAX3232's
+  ~5 kΩ input).
+- The protection diode, pin 3 to pin 2, stays in for the cockpit but must be pulled for a loop test on a PC COM
+  port. The PC idles at −12 V, so the diode would conduct all the time.
+- GPIO12 is a strapping pin: no external pull-up, ever.
+
+## Working rules
+
+- Commit messages in English.
+- Commit and push only when asked.
+- The `.vs/` folder is Visual Studio's; never commit it.
+- Physical steps belong to the owner: driver installs, cables, the diode, the buttons. Ask, don't work around.

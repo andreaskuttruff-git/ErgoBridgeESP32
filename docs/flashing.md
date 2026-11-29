@@ -52,6 +52,37 @@ cockpit: not connected, target 100 W
 
 Close the monitor before the next upload. Only one program can hold the COM port at a time.
 
+## Scripted use (no interactive terminal)
+
+For a script or an AI assistant that runs commands without a terminal to type into. In PowerShell:
+
+```powershell
+# the bridge's COM port (the CP210x), instead of assuming COM4
+$port = (Get-CimInstance Win32_SerialPort | Where-Object Description -match 'CP210x').DeviceID
+
+# PlatformIO, whether or not pio is on the PATH
+$pio = "$env:USERPROFILE\.platformio\penv\Scripts\pio.exe"
+
+# flash, run from the repository folder; succeeded if the output ends with [SUCCESS]
+& $pio run -e esp32 -t upload --upload-port $port
+
+# read the console for a few seconds, ask for the status, and return
+$p = New-Object System.IO.Ports.SerialPort $port, 115200
+$p.Open(); Start-Sleep 3; $p.Write("s`n"); Start-Sleep 1; $p.ReadExisting(); $p.Close()
+```
+
+- `$port` empty: the board is not connected or the driver is missing. Stop and ask.
+- `pio device monitor` does not suit this: it waits for keyboard input and never returns.
+- The upload takes about 30 s, the first build a few minutes longer; allow for that in timeouts.
+
+**Only a person can do these.** A script stops here and asks for them:
+
+- installing the CP210x driver;
+- plugging the USB cable in, swapping it, or fixing a loose contact;
+- holding BOOT when "Failed to connect" appears;
+- pulling or inserting the protection diode;
+- pressing the test button on the bridge.
+
 ## How it works
 
 `pio run -t upload` compiles the firmware and hands it to **esptool**, which talks to the ROM bootloader built into
