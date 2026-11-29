@@ -215,6 +215,8 @@ pio device monitor               # 115200 baud; "w 150" sets 150 W, "s" prints t
 pio test -e native               # unit tests on the PC (needs gcc/g++ on the PATH)
 ```
 
+Step by step, how flashing works and what to do when it fails: [docs/flashing.md](docs/flashing.md).
+
 On Windows another `gcc` early on the PATH (e.g. Free Pascal's) breaks the native tests with
 "stdio.h: No such file or directory"; put MSYS2's `C:\msys64\ucrt64\bin` first.
 
