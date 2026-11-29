@@ -113,6 +113,8 @@ the walls, the serial cable through a cable gland:
 
 On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
 
+![HW-027 module with its eight pads labelled: left GND, VCC, R1IN, T1OUT; right R1OUT, T1IN, VCC, GND; and where each goes on module A and module B](docs/hw-027-pads.jpg)
+
 | Pad | Signal | Measured |
 |---|---|---|
 | arrow pointing away from the chip, on the side of chip pin 1 | T1OUT | about −5.5 V |
