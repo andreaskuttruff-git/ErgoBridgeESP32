@@ -66,14 +66,30 @@ whether it is (unnecessarily) paired.
 
 ## Hardware
 
-- ESP32 dev board (ESP32-WROOM-32 / `esp32dev`)
+Needed:
+
+- ESP32 dev board with ESP32-WROOM-32 (`esp32dev`), e.g. an ESP32 DevKitC with 38 pins (AZ-Delivery), as in the
+  bridge built here
 - MAX3232 RS232 ↔ TTL converter for 3.3 V; one channel is enough (T1 transmit, R1 receive), e.g. a HW-027
-  mini module (16 × 10 mm, no DB9), as in the bridge built here
+  mini module (16 × 10 mm, no DB9)
 - a serial cable with a **male** DB9 end, cut off (wires for pins 2, 3 and 5), or a solder-type male DB9
 - a 1 kΩ resistor (pull-up from the ESP32's 5 V pin to pin 2)
-- 5 V USB power supply
-- optional: a push button (test mode) from GPIO12 to GND, and an LED with series resistor from GPIO2 to GND
-  (the firmware works without them)
+- 5 V USB power supply and a Micro-USB cable (any PC USB port works too)
+
+Recommended (the firmware works without them):
+
+- a 10 µF electrolytic capacitor from EN to GND – flashing without holding BOOT
+- a push button from GPIO12 to GND – test mode
+- an LED with a 100 Ω series resistor from GPIO2 to GND – status
+- a second push button from GPIO0 to GND – BOOT, if the board's own button is out of reach in a housing
+
+For the housing, as in the bridge built here:
+
+- a small case, perfboard on standoffs
+- female headers for the ESP32, so it can be taken out
+- pin headers and short cables for the panel parts (LED, test and BOOT button)
+- a USB panel socket with a short extension to the ESP32
+- a cable gland for the serial cable
 
 ### Wiring
 
