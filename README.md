@@ -82,7 +82,7 @@ whether it is (unnecessarily) paired.
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
 ergo_bike 8008 TRS:
 
-| ESP32-WROOM-32 | Header pin | MAX3232 | Cockpit DB9 | Purpose |
+| ESP32-WROOM-32 | ESP32 header pin | MAX3232 | Cockpit DB9 | Purpose |
 |---|---|---|---|---|
 | 3V3 | J2-1 | VCC | – | supply: **3.3 V, not 5 V** – the ESP32 pins are not 5 V tolerant |
 | GND | J2-14 | GND | pin 5 | common ground – **pin 5 is needed**, without it the cockpit doesn't answer |
@@ -100,15 +100,10 @@ Pins 2, 3 and 5 go **1:1** to the cockpit (2 to 2, 3 to 3, 5 to 5). The 10 µF f
 flashed without holding BOOT. The bridge built here also has a BOOT button from GPIO0 to GND in the housing wall,
 because the board's own button is out of reach inside.
 
-The bridge in its housing (the photos show the first build, which still had a second HW-027 module as the
-pull-up; it is now replaced by the 1 kΩ): perfboard on standoffs, the ESP32 on female headers, the HW-027 modules
-beside it, USB panel socket with a short extension, test and BOOT buttons and the LED in
-the walls, the serial cable through a cable gland:
+The bridge in its housing: USB panel socket with a short extension, test and BOOT buttons and the LED in the
+walls, the serial cable through a cable gland:
 
 <img src="docs/bridge-closed.jpg" alt="The ErgoBridge closed: USB socket, BOOT and green test button on the short side, the panel LED in the long side" width="560">
-
-<img src="docs/bridge-in-housing.jpg" alt="The ErgoBridge in its housing" width="420">
-<img src="docs/bridge-board.jpg" alt="The ErgoBridge board: ESP32 on female headers, the two HW-027 modules beside it, 4.7 kOhm and 100 Ohm resistors, pin headers for LED and buttons" width="420">
 
 On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
 
