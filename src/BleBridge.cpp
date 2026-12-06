@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <NimBLEDevice.h>
 
+#include <cmath>
 #include <cstring>
 
 namespace {
@@ -12,6 +13,10 @@ constexpr const char* BridgeServiceUuid = "c7b6d000-4e2a-4f69-9a5e-2d0e8b3f1a01"
 /// Read/notify, 9 bytes: version (1), flags (bit 0: cockpit connected), cockpit type (int8, -1 = unknown),
 /// max. watt of the cockpit (uint16), current target limit (uint16), target watt (uint16).
 constexpr const char* BridgeStatusCharUuid = "c7b6d001-4e2a-4f69-9a5e-2d0e8b3f1a01";
+
+/// User Data Service and its Weight characteristic (uint16, 0.005 kg).
+constexpr uint16_t UserDataService = 0x181C;
+constexpr uint16_t WeightChar = 0x2A98;
 
 /// Sensor location "rear hub": the eddy-current brake sits at the flywheel.
 constexpr uint8_t SensorLocationRearHub = 13;
@@ -32,8 +37,16 @@ class ControlPointCallbacks : public NimBLECharacteristicCallbacks {
     }
 };
 
+class WeightCallbacks : public NimBLECharacteristicCallbacks {
+    void onWrite(NimBLECharacteristic* characteristic, NimBLEConnInfo&) override {
+        const NimBLEAttValue value = characteristic->getValue();
+        instance->onWeightWrite(value.data(), value.size());
+    }
+};
+
 ServerCallbacks serverCallbacks;
 ControlPointCallbacks controlPointCallbacks;
+WeightCallbacks weightCallbacks;
 
 void setFixedValue(NimBLECharacteristic* c, const uint8_t* data, size_t length) {
     c->setValue(data, length);
@@ -48,8 +61,10 @@ void notifySubscribers(NimBLECharacteristic* c, const uint8_t* data, size_t leng
 
 } // namespace
 
-BleBridge::BleBridge(daum::DaumBike& bike)
+BleBridge::BleBridge(daum::DaumBike& bike, ride::RideSimulator& simulator, WeightWritten weightWritten)
     : bike_(bike),
+      simulator_(simulator),
+      weightWritten_(std::move(weightWritten)),
       control_([&bike](int watt) {
                    bike.setTargetWatt(watt);
                    return bike.targetWatt();
@@ -102,6 +117,11 @@ void BleBridge::begin() {
     di->createCharacteristic(NimBLEUUID(static_cast<uint16_t>(0x2A26)), NIMBLE_PROPERTY::READ)
         ->setValue(FirmwareVersion);
 
+    // User Data: apps that know it may write the rider's weight; otherwise it is set on the serial console.
+    NimBLEService* ud = server_->createService(NimBLEUUID(UserDataService));
+    weight_ = ud->createCharacteristic(NimBLEUUID(WeightChar), NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
+    weight_->setCallbacks(&weightCallbacks);
+
     // ErgoBridge status
     NimBLEService* bs = server_->createService(BridgeServiceUuid);
     bridgeStatus_ = bs->createCharacteristic(BridgeStatusCharUuid, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
@@ -152,6 +172,50 @@ void BleBridge::onControlPointWrite(uint16_t conn, const uint8_t* data, size_t l
         notifySubscribers(machineStatus_, reply.status, reply.statusLength);
 }
 
+void BleBridge::publishRiderWeight(double kg) {
+    if (weight_ == nullptr)
+        return;
+    const long raw = std::lround(kg / 0.005);
+    const uint8_t value[2] = {static_cast<uint8_t>(raw & 0xFF), static_cast<uint8_t>((raw >> 8) & 0xFF)};
+    weight_->setValue(value, sizeof value);
+}
+
+void BleBridge::onWeightWrite(const uint8_t* data, size_t length) {
+    if (length != 2) {
+        Serial.printf("BLE: weight written with %u bytes - ignored\n", static_cast<unsigned>(length));
+        return;
+    }
+    const double kg = (data[0] | (data[1] << 8)) * 0.005;
+    Serial.printf("BLE: app wrote the rider's weight: %.1f kg\n", kg);
+    if (weightWritten_)
+        weightWritten_(kg);
+}
+
+void BleBridge::runSimulation(const daum::BikeSnapshot& s, uint32_t nowMs) {
+    ftms::SimulationParams p;
+    const bool on = control_.simulation(p);
+    if (on != simulating_) {
+        simulating_ = on;
+        if (on)
+            simulator_.restart();
+        Serial.printf("BLE: simulation mode %s\n", on ? "on (the app sends the gradient)" : "off");
+    }
+    if (!on)
+        return;
+    ride::Conditions c;
+    c.grade = p.grade;
+    c.windMps = p.windMps;
+    c.crr = p.crr;
+    c.cw = p.cw;
+    const double rpm = s.connected ? s.data.rpm : 0;
+    const int watt = simulator_.update(c, rpm, nowMs, daum::DaumCockpit::MinWatt, s.targetLimit);
+    if (watt < 0)
+        return;
+    bike_.setTargetWatt(watt);
+    Serial.printf("sim: %+.1f %% grade, gear %d, %.0f kg, %.1f km/h -> %d W\n", p.grade * 100, simulator_.gear(),
+                  simulator_.massKg(), simulator_.speedKmh(rpm), bike_.targetWatt());
+}
+
 void BleBridge::update(uint32_t nowMs) {
     uint8_t status[3];
     const size_t n = control_.tick(nowMs, status);
@@ -161,6 +225,7 @@ void BleBridge::update(uint32_t nowMs) {
     }
 
     const daum::BikeSnapshot s = bike_.snapshot();
+    runSimulation(s, nowMs);
     refreshPowerRange(s);
     refreshStatus(s);
     if (!notifiedBefore_ || nowMs - lastNotifyMs_ >= NotifyEveryMs)
@@ -177,7 +242,8 @@ void BleBridge::sendLiveValues(const daum::BikeSnapshot& s, uint32_t nowMs) {
         v.rpm = s.data.rpm;
         // Standing still the cockpit still shows its set power; nobody produces it, so report 0.
         v.watt = s.data.rpm > 0 ? s.data.watt : 0;
-        v.speedKmh = s.data.speedKmh;
+        // In simulation mode the virtual speed (cadence x gear) that the power was worked out for.
+        v.speedKmh = simulating_ ? static_cast<float>(simulator_.speedKmh(s.data.rpm)) : s.data.speedKmh;
         v.pulse = s.data.pulse;
         v.distanceMeters = static_cast<uint32_t>(s.data.distanceKm * 1000.0f + 0.5f);
         v.elapsedSeconds = s.data.timeSeconds;

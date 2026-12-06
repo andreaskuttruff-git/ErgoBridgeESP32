@@ -195,6 +195,14 @@ bool DaumBike::poll() {
     reinitsInRow_ = 0;
 
     const int target = target_.load();
+    // Logged to find out what the cockpit's own +/- keys do while the bridge controls it (power or gear).
+    if (data.watt != target && wattMismatches_ == 0)
+        logf("Cockpit: power %u W differs from the target %d W", data.watt, target);
+    if (data.gear != lastGear_) {
+        if (lastGear_ >= 0)
+            logf("Cockpit: gear %d -> %u", lastGear_, data.gear);
+        lastGear_ = data.gear;
+    }
     wattMismatches_ = data.watt == target ? 0 : wattMismatches_ + 1;
     if (wattMismatches_ >= MaxWattMismatches) {
         int accepted = 0;

@@ -86,6 +86,8 @@ private:
     int reinitsInRow_ = 0;
     int wattMismatches_ = 0;
     bool everConnected_ = false;
+    /// Gear from the last Run_Data, -1 before the first.
+    int lastGear_ = -1;
     uint32_t lostAtMs_ = 0;
     bool waiting_ = false;
     uint32_t waitingSinceMs_ = 0;

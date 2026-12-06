@@ -30,7 +30,7 @@ public:
         uint8_t response[3];
         size_t responseLength = 0;
         /// Fitness Machine Status to notify to all; length 0 = none.
-        uint8_t status[3];
+        uint8_t status[8];
         size_t statusLength = 0;
     };
 
@@ -48,6 +48,10 @@ public:
     /// The connection in control, or NoConnection.
     uint16_t controller() const;
 
+    /// True while the app rides in simulation mode (Set Indoor Bike Simulation, routes); then `params` gets the
+    /// latest parameters. Set Target Power, Reset and the controlling app's disconnect end it.
+    bool simulation(SimulationParams& params) const;
+
 private:
     Reply respond(uint8_t opCode, ResultCode result);
 
@@ -58,6 +62,8 @@ private:
     uint16_t controller_ = NoConnection;
     bool fallbackPending_ = false;
     uint32_t controllerLostAtMs_ = 0;
+    bool simulating_ = false;
+    SimulationParams simulation_;
 };
 
 } // namespace ftms

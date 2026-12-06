@@ -54,6 +54,7 @@ constexpr uint32_t FeatureElapsedTime = 1u << 12;
 constexpr uint32_t FeaturePowerMeasurement = 1u << 14;
 // Target Setting Features (FTMS 4.3.1.2)
 constexpr uint32_t TargetPower = 1u << 3;
+constexpr uint32_t TargetIndoorBikeSimulation = 1u << 13;
 
 // Indoor Bike Data flags (FTMS 4.9.1.1); bit 0 clear = instantaneous speed present
 constexpr uint16_t IbdCadence = 1u << 2;
@@ -71,7 +72,7 @@ constexpr uint32_t CpfCrankRevolutionData = 1u << 3;
 size_t encodeFitnessMachineFeature(uint8_t* out) {
     size_t n = putU32(out, FeatureCadence | FeatureTotalDistance | FeatureHeartRate | FeatureElapsedTime |
                                FeaturePowerMeasurement);
-    n += putU32(out + n, TargetPower);
+    n += putU32(out + n, TargetPower | TargetIndoorBikeSimulation);
     return n;
 }
 
@@ -100,6 +101,29 @@ size_t encodeSupportedPowerRange(int minWatt, int maxWatt, int incrementWatt, ui
 size_t encodeFtmsAdvertisingData(uint8_t* out) {
     size_t n = putU8(out, 0x01);         // Fitness Machine Available
     n += putU16(out + n, 1u << 5);       // Fitness Machine Type: Indoor Bike
+    return n;
+}
+
+bool decodeIndoorBikeSimulation(const uint8_t* data, size_t length, SimulationParams& out) {
+    if (length < 4 || length > 6)
+        return false;
+    SimulationParams p;
+    p.windMps = static_cast<int16_t>(data[0] | (data[1] << 8)) * 0.001;
+    p.grade = static_cast<int16_t>(data[2] | (data[3] << 8)) * 0.0001; // 0.01 % = 0.0001
+    if (length >= 5)
+        p.crr = data[4] * 0.0001;
+    if (length >= 6)
+        p.cw = data[5] * 0.01;
+    out = p;
+    return true;
+}
+
+size_t encodeSimulationChanged(const SimulationParams& p, uint8_t* out) {
+    size_t n = putU8(out, static_cast<unsigned>(StatusCode::IndoorBikeSimulationChanged));
+    n += putS16(out + n, clampSigned16(static_cast<int>(std::lround(p.windMps * 1000))));
+    n += putS16(out + n, clampSigned16(static_cast<int>(std::lround(p.grade * 10000))));
+    n += putU8(out + n, clampUnsigned(p.crr * 10000, 0xFF));
+    n += putU8(out + n, clampUnsigned(p.cw * 100, 0xFF));
     return n;
 }
 

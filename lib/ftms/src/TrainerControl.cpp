@@ -52,6 +52,7 @@ TrainerControl::Reply TrainerControl::handleControlPoint(uint16_t conn, const ui
     case OpCode::SetTargetPower:
     case OpCode::StartOrResume:
     case OpCode::StopOrPause:
+    case OpCode::SetIndoorBikeSimulation:
         break; // supported, need control
 
     default:
@@ -63,6 +64,7 @@ TrainerControl::Reply TrainerControl::handleControlPoint(uint16_t conn, const ui
 
     switch (static_cast<OpCode>(op)) {
     case OpCode::Reset: {
+        simulating_ = false;
         // Reset returns the target to its default: a load the app set stays nowhere once it is gone. Control stays
         // with the app (lenient on purpose: some apps send Reset and then Set Target Power without asking again).
         if (currentTarget_() > FallbackWatt)
@@ -77,9 +79,20 @@ TrainerControl::Reply TrainerControl::handleControlPoint(uint16_t conn, const ui
         const int requested = static_cast<int16_t>(data[1] | (data[2] << 8));
         if (requested < 0)
             return respond(op, ResultCode::InvalidParameter);
+        simulating_ = false; // ERG again
         const int accepted = applyTarget_(requested);
         Reply reply = respond(op, ResultCode::Success);
         reply.statusLength = encodeTargetPowerChanged(accepted, reply.status);
+        return reply;
+    }
+    case OpCode::SetIndoorBikeSimulation: {
+        SimulationParams params;
+        if (!decodeIndoorBikeSimulation(data + 1, length - 1, params))
+            return respond(op, ResultCode::InvalidParameter);
+        simulation_ = params;
+        simulating_ = true;
+        Reply reply = respond(op, ResultCode::Success);
+        reply.statusLength = encodeSimulationChanged(params, reply.status);
         return reply;
     }
     case OpCode::StartOrResume: {
@@ -101,11 +114,19 @@ TrainerControl::Reply TrainerControl::handleControlPoint(uint16_t conn, const ui
     }
 }
 
+bool TrainerControl::simulation(SimulationParams& params) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (simulating_)
+        params = simulation_;
+    return simulating_;
+}
+
 size_t TrainerControl::onDisconnect(uint16_t conn, uint32_t nowMs, uint8_t* status) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (conn != controller_)
         return 0;
     controller_ = NoConnection;
+    simulating_ = false; // the target stays where it is, then the fallback applies
     fallbackPending_ = true;
     controllerLostAtMs_ = nowMs;
     return encodeStatus(StatusCode::ControlPermissionLost, status);

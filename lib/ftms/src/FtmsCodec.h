@@ -84,8 +84,28 @@ enum class StatusCode : uint8_t {
     StoppedOrPausedByUser = 0x02,
     StartedOrResumedByUser = 0x04,
     TargetPowerChanged = 0x08,
+    IndoorBikeSimulationChanged = 0x12,
     ControlPermissionLost = 0xFF,
 };
+
+/// Indoor Bike Simulation parameters (FTMS 4.16.2.18), in SI units.
+struct SimulationParams {
+    /// Head wind positive, in m/s.
+    double windMps = 0;
+    /// Gradient as a fraction (0.05 = 5 %).
+    double grade = 0;
+    /// Coefficient of rolling resistance.
+    double crr = 0.004;
+    /// Wind resistance coefficient in kg/m (0.5 * air density * drag area).
+    double cw = 0.51;
+};
+
+/// Decodes the parameters of Set Indoor Bike Simulation; `data` starts after the op code. Wind and grade are required,
+/// rolling and wind resistance are optional (some apps leave them out) and then keep their defaults.
+bool decodeIndoorBikeSimulation(const uint8_t* data, size_t length, SimulationParams& out);
+
+/// Fitness Machine Status "Indoor Bike Simulation Parameters Changed": 0x12 + the 4 parameters (7 bytes).
+size_t encodeSimulationChanged(const SimulationParams& params, uint8_t* out);
 
 /// Control point response: 0x80, the request's op code, the result.
 size_t encodeControlPointResponse(uint8_t requestOpCode, ResultCode result, uint8_t* out);

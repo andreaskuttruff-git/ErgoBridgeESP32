@@ -9,12 +9,14 @@ and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 ## Layout
 
 - `src/main.cpp`: entry point. The cockpit task, the front panel (test button GPIO12, LED GPIO2), the serial
-  console (`w <watt>`, `s`, `t`), the status block every 10 s.
+  console (`w <watt>`, `s`, `t`, `m`/`b` weights stored in NVS, `g`/`+`/`-` gear), the status block every 10 s.
 - `src/BleBridge.*`: the BLE services (NimBLE).
 - `lib/daum`: the cockpit protocol (`DaumCockpit`), the polling and power logic (`DaumBike`), and `SimulatedCockpit`.
-- `lib/ftms`: FTMS encoding, and who is in control of the trainer.
+- `lib/ftms`: FTMS encoding, and who is in control of the trainer (ERG or simulation mode).
+- `lib/ride`: the simulation mode's ride model (gear table, gradient → power), a port of ErgoWattControl's
+  `RouteSession`.
 - `lib/panel`: the modes, button debouncing, echo check for the signal test, and the LED pattern.
-- `test/test_*`: Unity tests for the three libraries; they run on the PC.
+- `test/test_*`: Unity tests for the four libraries; they run on the PC.
 - `tools/cockpit_sim.py`: the simulated cockpit on a PC COM port, for a loop test without the bike.
 - `tools/bt-diagnose.ps1`: checks Bluetooth LE support on a Windows PC.
 - `docs/`: the wiring SVGs (`wiring*.svg`, `loop-test.svg`), the photos, `flashing.md`, `loop-test.md`, and the
@@ -29,6 +31,7 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 - Native tests: `pio test -e native`. On Windows put `C:\msys64\ucrt64\bin` first on the PATH: another gcc found
   earlier (Free Pascal's) fails with "stdio.h: No such file or directory".
 - Hardware-independent logic belongs in `lib/` with a native test, not in `main.cpp`.
+- Unity is built without double precision: compare with `TEST_ASSERT_FLOAT_WITHIN`, not `..._DOUBLE_...`.
 - After firmware changes that touch the cockpit or BLE path, run the loop test ([docs/loop-test.md](docs/loop-test.md)).
   It needs:
   - a null-modem cable to the PC's COM port;

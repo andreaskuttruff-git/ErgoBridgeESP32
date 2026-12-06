@@ -51,7 +51,8 @@ void test_fitness_machine_feature() {
     uint8_t out[8];
     // features: cadence (1), total distance (2), heart rate (10), elapsed time (12), power (14) = 0x00005406
     // target settings: power target (3) = 0x00000008
-    assertBytes({0x06, 0x54, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00}, out, encodeFitnessMachineFeature(out));
+    // Target setting features: power (bit 3) and indoor bike simulation (bit 13).
+    assertBytes({0x06, 0x54, 0x00, 0x00, 0x08, 0x20, 0x00, 0x00}, out, encodeFitnessMachineFeature(out));
 }
 
 void test_indoor_bike_data_with_heart_rate() {
@@ -174,8 +175,8 @@ void test_invalid_and_unsupported_requests() {
     assertBytes({0x80, 0x05, 0x03}, reply.response, reply.responseLength);
     reply = rig.write(1, {0x05, 0xFF, 0xFF}); // -1 W
     assertBytes({0x80, 0x05, 0x03}, reply.response, reply.responseLength);
-    reply = rig.write(1, {0x11, 0, 0, 0, 0, 0, 0}); // simulation: not offered yet
-    assertBytes({0x80, 0x11, 0x02}, reply.response, reply.responseLength);
+    reply = rig.write(1, {0x11, 0, 0, 0}); // simulation without the grade
+    assertBytes({0x80, 0x11, 0x03}, reply.response, reply.responseLength);
     reply = rig.write(1, {0x04, 0x10}); // resistance level: not offered
     assertBytes({0x80, 0x04, 0x02}, reply.response, reply.responseLength);
     reply = rig.write(1, {});
@@ -223,8 +224,62 @@ void test_reset_then_disconnect_leaves_no_hard_load() {
 
 void test_unsupported_request_without_control_says_not_supported() {
     ControlRig rig;
-    auto reply = rig.write(1, {0x11, 0, 0, 0, 0, 0, 0});
-    assertBytes({0x80, 0x11, 0x02}, reply.response, reply.responseLength);
+    auto reply = rig.write(1, {0x04, 0x10});
+    assertBytes({0x80, 0x04, 0x02}, reply.response, reply.responseLength);
+}
+
+void test_simulation_needs_control() {
+    ControlRig rig;
+    auto reply = rig.write(1, {0x11, 0, 0, 0xF4, 0x01, 40, 51});
+    assertBytes({0x80, 0x11, 0x05}, reply.response, reply.responseLength);
+    SimulationParams p;
+    TEST_ASSERT_FALSE(rig.control.simulation(p));
+}
+
+void test_simulation_parameters_are_decoded_and_echoed() {
+    ControlRig rig;
+    rig.write(1, {0x00});
+    // wind -1.5 m/s (0xFA24 = -1500), grade 5.00 % (500), crr 0.0040 (40), cw 0.51 kg/m (51)
+    auto reply = rig.write(1, {0x11, 0x24, 0xFA, 0xF4, 0x01, 40, 51});
+    assertBytes({0x80, 0x11, 0x01}, reply.response, reply.responseLength);
+    assertBytes({0x12, 0x24, 0xFA, 0xF4, 0x01, 40, 51}, reply.status, reply.statusLength);
+    SimulationParams p;
+    TEST_ASSERT_TRUE(rig.control.simulation(p));
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, -1.5, p.windMps);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.05, p.grade);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.004, p.crr);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.51, p.cw);
+    TEST_ASSERT_TRUE(rig.bike.applied.empty()); // the power follows from the ride model, not from here
+}
+
+void test_simulation_without_resistances_keeps_defaults() {
+    ControlRig rig;
+    rig.write(1, {0x00});
+    auto reply = rig.write(1, {0x11, 0, 0, 0x38, 0xFF}); // grade -2.00 %, no crr, no cw
+    assertBytes({0x80, 0x11, 0x01}, reply.response, reply.responseLength);
+    SimulationParams p;
+    TEST_ASSERT_TRUE(rig.control.simulation(p));
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, -0.02, p.grade);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.004, p.crr);
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.51, p.cw);
+}
+
+void test_target_power_reset_and_disconnect_end_the_simulation() {
+    ControlRig rig;
+    SimulationParams p;
+    rig.write(1, {0x00});
+    rig.write(1, {0x11, 0, 0, 0xF4, 0x01, 40, 51});
+    rig.write(1, {0x05, 0x96, 0x00}); // ERG workout
+    TEST_ASSERT_FALSE(rig.control.simulation(p));
+
+    rig.write(1, {0x11, 0, 0, 0xF4, 0x01, 40, 51});
+    rig.write(1, {0x01});
+    TEST_ASSERT_FALSE(rig.control.simulation(p));
+
+    rig.write(1, {0x11, 0, 0, 0xF4, 0x01, 40, 51});
+    uint8_t status[8];
+    rig.control.onDisconnect(1, 1000, status);
+    TEST_ASSERT_FALSE(rig.control.simulation(p));
 }
 
 void test_another_app_may_take_over_during_the_hold() {
@@ -296,6 +351,10 @@ int main(int, char**) {
     RUN_TEST(test_reset_lowers_the_target_and_keeps_control);
     RUN_TEST(test_reset_then_disconnect_leaves_no_hard_load);
     RUN_TEST(test_unsupported_request_without_control_says_not_supported);
+    RUN_TEST(test_simulation_needs_control);
+    RUN_TEST(test_simulation_parameters_are_decoded_and_echoed);
+    RUN_TEST(test_simulation_without_resistances_keeps_defaults);
+    RUN_TEST(test_target_power_reset_and_disconnect_end_the_simulation);
     RUN_TEST(test_another_app_may_take_over_during_the_hold);
     RUN_TEST(test_disconnect_holds_the_target_then_falls_back);
     RUN_TEST(test_reconnect_within_the_hold_keeps_the_target);
