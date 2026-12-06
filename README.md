@@ -20,7 +20,7 @@ reconnect and re-initialisation after a cockpit reset).
 | M3b | Test mode (button, LED, signal test), cockpit simulator for a PC COM port | done, tested on the board |
 | M4 | RS232 hardware (MAX3232) on the real cockpit | done, tested on the ergo_bike 8008 TRS with ErgoWattControl (power, cadence, pulse) |
 | M5 | Real rides, reconnect tests | |
-| M6 | Simulation mode (grade → power) for Zwift & co. | started: MyWhoosh connects (trainer, heart rate, cadence); simulation mode still missing |
+| M6 | Simulation mode (grade → power) for Zwift & co. | started: ridden in MyWhoosh, power arrives (trainer, heart rate, cadence); simulation mode still missing |
 
 ## Bluetooth
 
@@ -45,7 +45,7 @@ Behaviour worth knowing:
 | App | State |
 |---|---|
 | ErgoWattControl | tested at the real cockpit: power, cadence, pulse, target power |
-| MyWhoosh | connects: the bridge as smart trainer, heart rate and cadence sensor |
+| MyWhoosh | ridden: connects as smart trainer, heart rate and cadence sensor; the power arrives |
 
 MyWhoosh's device screen with the bridge connected:
 
