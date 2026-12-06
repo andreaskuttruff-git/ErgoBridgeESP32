@@ -2,9 +2,9 @@
 
 ESP32 firmware that connects to the RS232 port of a **daum electronic ergo_bike** cockpit (developed on an
 ergo_bike 8008 TRS) and offers the bike as a standard **Bluetooth LE smart trainer** (Fitness Machine
-Service, FTMS). Training apps, starting with [ErgoWattControl](https://github.com/andreaskuttruff-git/ErgoWattControl)
-and later Zwift, Rouvy, Kinomap, MyWhoosh or TrainerRoad, can then read power, cadence and heart rate and set
-the brake power.
+Service, FTMS). Training apps such as [ErgoWattControl](https://github.com/andreaskuttruff-git/ErgoWattControl)
+and MyWhoosh, later also Zwift, Rouvy, Kinomap or TrainerRoad, can then read power, cadence and heart rate and
+set the brake power.
 
 The Daum protocol code is a port of ErgoWattControl's tested C# implementation (address query, cockpit type
 → 400/800 W limit, free training, Set_Watt in 5 W steps, Run_Data, reply echo check, quick retries,
@@ -39,6 +39,17 @@ Behaviour worth knowing:
 - When the controlling app disconnects, its target is kept for 10 s (app restart), then lowered to 80 W if it was higher. *Reset* lowers it to 80 W at once.
 - While the cockpit isn't pedalled, the reported power is 0 W.
 - Simulation mode (grade) and resistance levels are not supported yet.
+
+### Training apps
+
+| App | State |
+|---|---|
+| ErgoWattControl | tested at the real cockpit: power, cadence, pulse, target power |
+| MyWhoosh | connects: the bridge as smart trainer, heart rate and cadence sensor |
+
+MyWhoosh's device screen with the bridge connected:
+
+<img src="docs/mywhoosh-devices.png" alt="MyWhoosh device connection screen: the ErgoBridge connected as smart trainer, heart rate and cadence, ready to ride" width="560">
 
 ### What the app side needs
 
