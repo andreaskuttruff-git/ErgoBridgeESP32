@@ -18,7 +18,7 @@ reconnect and re-initialisation after a cockpit reset).
 | M2 | Bluetooth LE: FTMS (ERG / target power), Cycling Power, Heart Rate, Device Information | done, tested on the board |
 | M3 | FTMS driver in ErgoWattControl | done (v2.3.1), tested with the bridge |
 | M3b | Test mode (button, LED, signal test), cockpit simulator for a PC COM port | done, tested on the board |
-| M4 | RS232 hardware (MAX3232) on the real cockpit | built, loop test through a PC COM port passed; real cockpit next |
+| M4 | RS232 hardware (MAX3232) on the real cockpit | done, tested on the ergo_bike 8008 TRS with ErgoWattControl (power, cadence, pulse) |
 | M5 | Real rides, reconnect tests | |
 | M6 | Simulation mode (grade → power) for Zwift & co. | |
 
