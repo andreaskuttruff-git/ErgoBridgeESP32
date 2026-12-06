@@ -79,6 +79,18 @@ whether it is (unnecessarily) paired.
 
 ![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit, 10 uF on EN, LED and test button](docs/wiring.svg)
 
+On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
+
+![HW-027 module with its eight pads labelled: left GND, VCC, R1IN, T1OUT; right R1OUT, T1IN, VCC, GND; and where each one goes](docs/hw-027-pads.jpg)
+
+| Pad | Signal | Measured |
+|---|---|---|
+| arrow pointing away from the chip, on the side of chip pin 1 | T1OUT | about −5.5 V |
+| arrow pointing to the chip, same side | R1IN | about 0 V (~5 kΩ to GND inside) |
+| arrow pointing away from the chip, other side | R1OUT | about 3.3 V |
+| arrow pointing to the chip, other side | T1IN | tied to GND: T1OUT goes to about +5.5 V |
+| + / − | VCC / GND | |
+
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
 ergo_bike 8008 TRS:
 
@@ -104,18 +116,6 @@ The bridge in its housing: USB panel socket with a short extension, test and BOO
 walls, the serial cable through a cable gland:
 
 <img src="docs/bridge-closed.jpg" alt="The ErgoBridge closed: USB socket, BOOT and green test button on the short side, the panel LED in the long side" width="560">
-
-On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
-
-![HW-027 module with its eight pads labelled: left GND, VCC, R1IN, T1OUT; right R1OUT, T1IN, VCC, GND; and where each one goes](docs/hw-027-pads.jpg)
-
-| Pad | Signal | Measured |
-|---|---|---|
-| arrow pointing away from the chip, on the side of chip pin 1 | T1OUT | about −5.5 V |
-| arrow pointing to the chip, same side | R1IN | about 0 V (~5 kΩ to GND inside) |
-| arrow pointing away from the chip, other side | R1OUT | about 3.3 V |
-| arrow pointing to the chip, other side | T1IN | tied to GND: T1OUT goes to about +5.5 V |
-| + / − | VCC / GND | |
 
 Why the resistor and pin 5: the original Daum PC cable, as measured, runs pins 2, 3 and 5 straight through and
 feeds the PC's DTR (pin 4) through 4.8 kΩ onto the pin-2 line. The cockpit's output on pin 2 only pulls the line
