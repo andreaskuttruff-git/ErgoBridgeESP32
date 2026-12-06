@@ -31,7 +31,6 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 - Hardware-independent logic belongs in `lib/` with a native test, not in `main.cpp`.
 - After firmware changes that touch the cockpit or BLE path, run the loop test ([docs/loop-test.md](docs/loop-test.md)).
   It needs:
-  - the bridge's protection diode pulled;
   - a null-modem cable to the PC's COM port;
   - USB from the same PC;
   - `python tools/cockpit_sim.py COM1`, using PlatformIO's Python, which has pyserial.
@@ -40,7 +39,7 @@ The PC app on the other end is ErgoWattControl, a separate repository.
   you run the simulator and read the logs; the owner operates ErgoWattControl, which has no remote control.
   ErgoWattControl writes its log to `%APPDATA%\ErgoWattControl\ErgoWattControl.log`.
 
-  Before starting, ask the owner whether the diode is out. A pass means `unknown bytes 0` in every summary of the
+  A pass means `unknown bytes 0` in every summary of the
   simulator, and the bridge reporting the power that was set.
 
 ## Hardware facts that are easy to get wrong
@@ -51,9 +50,6 @@ The PC app on the other end is ErgoWattControl, a separate repository.
   the pull-up is gone.
 - Against the bridge's GND, with nothing plugged in, pin 3 shows about −5 V and pin 2 about +4.5 V (the 1 kΩ against
   the MAX3232's ~5 kΩ input).
-- The protection diode, pin 3 to pin 2, is optional. The bridge runs at the cockpit without it; with it at the cockpit
-  untested since the ground fix. It must be pulled for a loop test on a PC COM port: the PC idles at −12 V, so the
-  diode would conduct all the time.
 - GPIO12 is a strapping pin: no external pull-up, ever.
 - After soldering on the board, the owner goes through [docs/checklist.md](docs/checklist.md) before power goes on.
   Measured faults so far: swapped pins 2/3 at the DB9 (twice; with the cockpit plugged in pin 3 then sits near +5 V),
@@ -63,4 +59,4 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 
 - Commit messages in English.
 - Commit and push only when asked.
-- Physical steps belong to the owner: driver installs, cables, the diode, the buttons. Ask, don't work around.
+- Physical steps belong to the owner: driver installs, cables, the buttons. Ask, don't work around.

@@ -80,7 +80,6 @@ $p.Open(); Start-Sleep 3; $p.Write("s`n"); Start-Sleep 1; $p.ReadExisting(); $p.
 - installing the CP210x driver;
 - plugging the USB cable in, swapping it, or fixing a loose contact;
 - holding BOOT when "Failed to connect" appears;
-- pulling or inserting the protection diode;
 - pressing the test button on the bridge.
 
 ## How it works

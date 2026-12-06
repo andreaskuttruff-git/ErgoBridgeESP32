@@ -1,7 +1,7 @@
 """Daum cockpit simulator on a PC COM port - the bridge's counterpart for a full loop test without the ergometer.
 
-Wiring: bridge DB9 (male) -> F/F gender changer -> null-modem cable -> PC COM port. Pull the protection diode on the
-bridge first (the PC drives pin 2 actively), and power the bridge by USB from the same PC (common ground).
+Wiring: bridge DB9 (male) -> F/F gender changer -> null-modem cable -> PC COM port. Power the bridge by USB from the
+same PC (common ground).
 
     python tools/cockpit_sim.py COM1
 

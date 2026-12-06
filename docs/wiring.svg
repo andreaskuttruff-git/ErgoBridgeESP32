@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="630" viewBox="0 0 680 630" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="716" viewBox="0 0 680 716" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title>ErgoBridge wiring</title>
-  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector; pin 5 of the DB9 goes to ground, pins 2, 3 and 5 are wired 1:1. A 1 kOhm resistor from the ESP32's 5 V pin pulls pin 2 up, replacing DTR and the resistor inside the original Daum cable. An optional diode from pin 3 (anode) to pin 2 (cathode) protects the cockpit if the two pins get swapped. A test button from GPIO12 to ground switches the test modes; a red LED with 100 Ohm from GPIO2 to ground shows the state.</desc>
+  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector; pin 5 of the DB9 goes to ground, pins 2, 3 and 5 are wired 1:1. A 1 kOhm resistor from the ESP32's 5 V pin pulls pin 2 up, replacing DTR and the resistor inside the original Daum cable. A 10 uF capacitor from EN to ground lets the board be flashed without holding BOOT. A test button from GPIO12 to ground switches the test modes; a red LED with 100 Ohm from GPIO2 to ground shows the state.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="680" height="630" fill="#FFFFFF"/>
+  <rect width="680" height="716" fill="#FFFFFF"/>
 
   <rect x="40" y="30" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
   <text x="130" y="53" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">USB power supply 5 V</text>
@@ -14,7 +14,8 @@
   <line x1="130" y1="86" x2="130" y2="118" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
 
   <rect x="40" y="120" width="180" height="240" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
-  <text x="130" y="144" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">ESP32-WROOM-32</text>
+  <text x="115" y="144" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">ESP32-WROOM-32</text>
+  <text x="200" y="136" text-anchor="middle" font-size="12" fill="#0F6E56">5V</text>
   <g font-size="12" fill="#0F6E56" text-anchor="end">
     <text x="210" y="168">3V3</text>
     <text x="210" y="208">GND</text>
@@ -23,17 +24,17 @@
     <text x="210" y="338">GPIO12</text>
   </g>
 
-  <rect x="300" y="120" width="170" height="240" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
-  <text x="385" y="144" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">MAX3232</text>
+  <rect x="330" y="120" width="150" height="240" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="405" y="144" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489">MAX3232</text>
   <g font-size="12" fill="#534AB7">
-    <text x="310" y="168">VCC</text>
-    <text x="310" y="208">GND</text>
-    <text x="310" y="248">T1IN</text>
-    <text x="310" y="288">R1OUT</text>
+    <text x="340" y="168">VCC</text>
+    <text x="340" y="208">GND</text>
+    <text x="340" y="248">T1IN</text>
+    <text x="340" y="288">R1OUT</text>
   </g>
   <g font-size="12" fill="#534AB7" text-anchor="end">
-    <text x="460" y="248">T1OUT</text>
-    <text x="460" y="288">R1IN</text>
+    <text x="470" y="248">T1OUT</text>
+    <text x="470" y="288">R1IN</text>
   </g>
 
   <!-- DB9 male, seen from the front: wide row (pins 1-5) left, narrow row (6-9) right -->
@@ -55,71 +56,88 @@
     <text x="560" y="334">pin 5 = GND</text>
   </g>
 
-  <line x1="220" y1="164" x2="300" y2="164" stroke="#E24B4A" stroke-width="2"/>
-  <line x1="220" y1="204" x2="300" y2="204" stroke="#888780" stroke-width="2"/>
-  <line x1="220" y1="244" x2="298" y2="244" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="300" y1="284" x2="222" y2="284" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="470" y1="244" x2="590" y2="244" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M592 264 L572 264 L572 284 L472 284" fill="none" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="220" y1="164" x2="330" y2="164" stroke="#E24B4A" stroke-width="2"/>
+  <line x1="220" y1="204" x2="330" y2="204" stroke="#888780" stroke-width="2"/>
+  <line x1="220" y1="244" x2="328" y2="244" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="330" y1="284" x2="222" y2="284" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="480" y1="244" x2="590" y2="244" stroke="#1D9E75" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M592 264 L572 264 L572 284 L482 284" fill="none" stroke="#7F77DD" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <path d="M520 316 L520 330 M512 330 L528 330" fill="none" stroke="#BA7517" stroke-width="2"/>
-  <text x="520" y="346" text-anchor="middle" font-size="12" font-weight="600" fill="#854F0B">+5 V</text>
-  <rect x="512" y="294" width="16" height="22" rx="2" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
-  <line x1="520" y1="294" x2="520" y2="284" stroke="#BA7517" stroke-width="2"/>
+  <!-- ESP32 DevKitC header pins (J2: 3V3 side, J3: GND/GPIO23 side; pin 1 at the antenna end) -->
+  <g font-size="10" fill="#5F5E5A">
+    <text x="196" y="113" text-anchor="end">J2-19</text>
+    <text x="236" y="160">J2-1</text>
+    <text x="236" y="200">J2-14</text>
+    <text x="236" y="240">J3-11</text>
+    <text x="236" y="280">J3-12</text>
+    <text x="236" y="330">J2-13</text>
+    <text x="76" y="376" text-anchor="end">J2-2</text>
+    <text x="146" y="376" text-anchor="end">J3-15</text>
+  </g>
+  <!-- 1 kOhm pull-up: ESP32 5V over the top, down to pin 2 -->
+  <path d="M200 120 L200 100 L520 100 L520 254" fill="none" stroke="#BA7517" stroke-width="2"/>
+  <rect x="512" y="254" width="16" height="22" rx="2" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.5"/>
+  <line x1="520" y1="276" x2="520" y2="284" stroke="#BA7517" stroke-width="2"/>
   <circle cx="520" cy="284" r="3.5" fill="#BA7517"/>
-  <text x="533" y="309" font-size="12" fill="#854F0B">1 kΩ</text>
+  <text x="533" y="270" font-size="12" fill="#854F0B">1 kΩ</text>
 
-  <line x1="542" y1="244" x2="542" y2="257" stroke="#5F5E5A" stroke-width="1.2" stroke-dasharray="3 2"/>
-  <path d="M535 257 L549 257 L542 270 Z" fill="none" stroke="#5F5E5A" stroke-width="1.2"/>
-  <line x1="535" y1="271" x2="549" y2="271" stroke="#5F5E5A" stroke-width="1.5"/>
-  <line x1="542" y1="271" x2="542" y2="284" stroke="#5F5E5A" stroke-width="1.2" stroke-dasharray="3 2"/>
-  <circle cx="542" cy="244" r="2.5" fill="#5F5E5A"/>
-  <circle cx="542" cy="284" r="2.5" fill="#5F5E5A"/>
 
   <!-- pin 5 to ground -->
-  <path d="M599 204 L648 204 L648 214" fill="none" stroke="#888780" stroke-width="2"/>
-  <path d="M640 214 L656 214 M643 218 L653 218 M646 222 L650 222" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+  <path d="M599 204 L672 204 L672 500" fill="none" stroke="#888780" stroke-width="2"/>
   <circle cx="596" cy="204" r="3.5" fill="#888780" stroke="#888780"/>
+  <!-- 10 uF electrolytic capacitor, EN to GND (IEC: open plate +, filled plate -) -->
+  <text x="80" y="352" text-anchor="middle" font-size="12" fill="#0F6E56">EN</text>
+  <line x1="80" y1="360" x2="80" y2="408" stroke="#D85A30" stroke-width="2"/>
+  <rect x="65" y="408" width="30" height="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <rect x="65" y="420" width="30" height="5" fill="#2C2C2A" stroke="#2C2C2A" stroke-width="1.2"/>
+  <text x="101" y="414" font-size="13" fill="#2C2C2A">+</text>
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5"><path d="M80 425 L80 500"/></g>
+  <text x="60" y="424" text-anchor="end" font-size="12" font-weight="600" fill="#712B13">10 µF</text>
+  <!-- common ground bus: from the ESP32-MAX3232 GND line down; 10 uF, LED, test button, DB9 pin 5 -->
+  <path d="M290 204 L290 500 M80 500 L672 500" fill="none" stroke="#888780" stroke-width="2"/>
+  <g fill="#888780"><circle cx="150" cy="500" r="3"/><circle cx="290" cy="500" r="3"/><circle cx="290" cy="204" r="3"/><circle cx="255" cy="500" r="3"/></g>
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5"><path d="M400 500 L400 510 M390 510 L410 510 M394 514 L406 514 M398 518 L402 518"/></g>
+  <text x="416" y="516" font-size="12" fill="#5F5E5A">GND</text>
   <!-- status LED (IEC symbols): GPIO2 - 100 Ohm - LED - ground -->
   <text x="150" y="352" text-anchor="middle" font-size="12" fill="#0F6E56">GPIO2</text>
-  <line x1="150" y1="360" x2="150" y2="372" stroke="#D85A30" stroke-width="2"/>
-  <rect x="143" y="372" width="14" height="26" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
-  <line x1="150" y1="398" x2="150" y2="404" stroke="#D85A30" stroke-width="2"/>
-  <path d="M140 404 L160 404 L150 419 Z" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
-  <line x1="140" y1="419" x2="160" y2="419" stroke="#2C2C2A" stroke-width="1.5"/>
-  <line x1="161" y1="409" x2="171" y2="402" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
-  <line x1="161" y1="415" x2="171" y2="408" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
-  <g fill="none" stroke="#2C2C2A" stroke-width="1.5"><path d="M150 419 L150 432 M140 432 L160 432 M144 436 L156 436 M148 440 L152 440"/></g>
-  <text x="163" y="390" font-size="12" fill="#993C1D">100 Ω</text>
-  <text x="180" y="416" font-size="12" font-weight="600" fill="#712B13">LED</text>
+  <line x1="150" y1="360" x2="150" y2="392" stroke="#D85A30" stroke-width="2"/>
+  <rect x="143" y="392" width="14" height="26" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <line x1="150" y1="418" x2="150" y2="424" stroke="#D85A30" stroke-width="2"/>
+  <path d="M140 424 L160 424 L150 439 Z" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"/>
+  <line x1="140" y1="439" x2="160" y2="439" stroke="#2C2C2A" stroke-width="1.5"/>
+  <line x1="161" y1="429" x2="171" y2="422" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <line x1="161" y1="435" x2="171" y2="428" stroke="#E24B4A" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5"><path d="M150 439 L150 500"/></g>
+  <text x="163" y="410" font-size="12" fill="#993C1D">100 Ω</text>
+  <text x="180" y="436" font-size="12" font-weight="600" fill="#712B13">LED</text>
 
   <!-- test button (normally open) from GPIO12 to ground -->
-  <path d="M220 334 L255 334 L255 368" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M220 334 L255 334 L255 388" fill="none" stroke="#D85A30" stroke-width="2"/>
   <g fill="none" stroke="#2C2C2A" stroke-width="1.5">
-    <path d="M255 390 L245 371"/>
-    <path d="M250 380.5 L236 380.5" stroke-dasharray="2 2" stroke-width="1.2"/>
-    <path d="M236 375 L236 386"/>
-    <path d="M255 390 L255 404"/>
-    <path d="M245 404 L265 404 M249 408 L261 408 M253 412 L257 412"/>
+    <path d="M255 410 L245 391"/>
+    <path d="M250 400.5 L236 400.5" stroke-dasharray="2 2" stroke-width="1.2"/>
+    <path d="M236 395 L236 406"/>
+    <path d="M255 410 L255 500"/>
   </g>
-  <g fill="#2C2C2A"><circle cx="255" cy="368" r="2"/><circle cx="255" cy="390" r="2"/></g>
-  <text x="262" y="384" font-size="12" font-weight="600" fill="#712B13">Test</text>
+  <g fill="#2C2C2A"><circle cx="255" cy="388" r="2"/><circle cx="255" cy="410" r="2"/></g>
+  <text x="262" y="404" font-size="12" font-weight="600" fill="#712B13">Test</text>
 
-  <line x1="605" y1="342" x2="605" y2="418" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="460" y="420" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
-  <text x="550" y="443" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Daum cockpit</text>
-  <text x="550" y="462" text-anchor="middle" font-size="12" fill="#5F5E5A">female DB9, underside</text>
+  <line x1="605" y1="162" x2="605" y2="88" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="515" y="30" width="160" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+  <text x="595" y="53" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Daum cockpit</text>
+  <text x="595" y="72" text-anchor="middle" font-size="12" fill="#5F5E5A">female DB9, underside</text>
 
   <g font-size="12" fill="#5F5E5A">
-    <text x="300" y="380" font-size="12" fill="#534AB7">One channel is enough,</text>
-    <text x="300" y="396" font-size="12" fill="#534AB7">e.g. a HW-027 module</text>
-    <text x="40" y="472">Red 3.3 V · grey ground · green transmit</text>
-    <text x="40" y="490">purple receive · amber pull-up from the ESP32's 5 V pin</text>
-    <text x="40" y="516">MAX3232 on 3.3 V, never 5 V.</text>
-    <text x="40" y="540">Pins 2, 3 and 5 go 1:1 to the cockpit, 5 is the ground.</text>
-    <text x="40" y="558">The 1 kΩ replaces DTR and the resistor in the Daum PC</text>
-    <text x="40" y="576">cable: it pulls pin 2 up, the cockpit pulls it down.</text>
-    <text x="40" y="600">Dashed: optional diode 3 → 2 (ring to pin 2), protects the cockpit.</text>
-    <text x="40" y="618">Test button GPIO12 → GND, no pull-up resistor (strapping pin). LED: GPIO2 → 100 Ω → GND.</text>
+    <text x="330" y="380" font-size="12" fill="#534AB7">One channel is enough,</text>
+    <text x="330" y="396" font-size="12" fill="#534AB7">e.g. a HW-027 module</text>
+    <text x="40" y="532">Red 3.3 V · grey ground · green transmit</text>
+    <text x="40" y="550">purple receive · amber pull-up from the ESP32's 5 V pin</text>
+    <text x="40" y="576" font-weight="600" fill="#C0392B">MAX3232 on 3.3 V, never 5 V.</text>
+    <text x="40" y="600">Pins 2, 3 and 5 go 1:1 to the cockpit, 5 is the ground.</text>
+    <text x="40" y="618">The 1 kΩ replaces DTR and the resistor in the Daum PC</text>
+    <text x="40" y="636">cable: it pulls pin 2 up, the cockpit pulls it down.</text>
+    <text x="40" y="660">10 µF from EN to GND: flashing without holding BOOT.</text>
+    <text x="40" y="678">Test button GPIO12 → GND, no pull-up resistor (strapping pin). LED: GPIO2 → 100 Ω → GND.</text>
+    <text x="40" y="696">J2/J3: header pins of the ESP32 DevKitC, J2 on the 3V3 side, J3 opposite; pin 1 at the antenna end.</text>
   </g>
 </svg>

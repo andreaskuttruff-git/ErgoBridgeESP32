@@ -71,15 +71,13 @@ whether it is (unnecessarily) paired.
   mini module (16 × 10 mm, no DB9), as in the bridge built here
 - a serial cable with a **male** DB9 end, cut off (wires for pins 2, 3 and 5), or a solder-type male DB9
 - a 1 kΩ resistor (pull-up from the ESP32's 5 V pin to pin 2)
-- optional: a diode (1N4148, 1N4004 …) from pin 3 (anode) to pin 2 (cathode); best pluggable, it has to come
-  out for the loop test on a PC. The bridge runs at the cockpit without it.
 - 5 V USB power supply
 - optional: a push button (test mode) from GPIO12 to GND, and an LED with series resistor from GPIO2 to GND
   (the firmware works without them)
 
 ### Wiring
 
-![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit](docs/wiring.svg)
+![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit, 10 uF on EN, LED and test button](docs/wiring.svg)
 
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
 ergo_bike 8008 TRS:
@@ -92,14 +90,13 @@ ergo_bike 8008 TRS:
 | GPIO16 (RX2) | R1OUT ← R1IN | pin 2 | cockpit transmits to the ESP32 |
 | 5V | – | via **1 kΩ** to pin 2 | pull-up for the receive line, always on |
 
-Pins 2, 3 and 5 go **1:1** to the cockpit (2 to 2, 3 to 3, 5 to 5). The bridge built here, with test button, LED,
-BOOT button and the 10 µF on EN (flashing without holding BOOT):
+Pins 2, 3 and 5 go **1:1** to the cockpit (2 to 2, 3 to 3, 5 to 5). The 10 µF from EN to GND lets the board be
+flashed without holding BOOT. The bridge built here also has a BOOT button from GPIO0 to GND in the housing wall,
+because the board's own button is out of reach inside.
 
-![Wiring as built: ESP32, one HW-027 module, 1 kOhm pull-up from 5 V, optional diode, male DB9 with pins 2, 3 and 5, LED, BOOT and test button, 10 uF on EN](docs/wiring-as-built.svg)
-
-The same bridge in its housing (the photos show the first build, which still had a second HW-027 module as the
+The bridge in its housing (the photos show the first build, which still had a second HW-027 module as the
 pull-up; it is now replaced by the 1 kΩ): perfboard on standoffs, the ESP32 on female headers, the HW-027 modules
-beside it, the pluggable diode, USB panel socket with a short extension, test and BOOT buttons and the LED in
+beside it, USB panel socket with a short extension, test and BOOT buttons and the LED in
 the walls, the serial cable through a cable gland:
 
 <img src="docs/bridge-closed.jpg" alt="The ErgoBridge closed: USB socket, BOOT and green test button on the short side, the panel LED in the long side" width="560">
@@ -181,9 +178,9 @@ the ergometer: app → Bluetooth → bridge → RS232 → PC and back.
 
 ![Loop test wiring: PC with ErgoWattControl, console and cockpit simulator; USB and Bluetooth to the bridge; bridge DB9 through a gender changer and a null-modem cable to COM1](docs/loop-test.svg)
 
-In short: pull the protection diode, connect bridge → female/female gender changer → **null-modem** cable → PC COM
+In short: connect bridge → female/female gender changer → **null-modem** cable → PC COM
 port, power the bridge by USB from the same PC, then run `python tools/cockpit_sim.py COM1` and connect the app.
-`unknown bytes` in the simulator's summary must stay 0. At the cockpit the diode is optional.
+`unknown bytes` in the simulator's summary must stay 0.
 
 The full procedure, the expected output, troubleshooting and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 
