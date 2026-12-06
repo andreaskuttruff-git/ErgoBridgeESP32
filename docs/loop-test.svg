@@ -41,13 +41,13 @@
 
   <line x1="565" y1="190" x2="565" y2="206" stroke="#0F6E56" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
   <rect x="460" y="210" width="210" height="50" rx="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
-  <text x="565" y="231" text-anchor="middle" font-size="13" font-weight="600" fill="#3C3489">2 × MAX3232 (HW-027)</text>
+  <text x="565" y="231" text-anchor="middle" font-size="13" font-weight="600" fill="#3C3489">MAX3232 (HW-027)</text>
   <text x="565" y="249" text-anchor="middle" font-size="11" fill="#534AB7">UART2 9600 8N1 ↔ RS232</text>
 
   <line x1="565" y1="260" x2="565" y2="286" stroke="#534AB7" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
   <rect x="490" y="290" width="150" height="50" rx="6" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.8"/>
   <text x="565" y="311" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">DB9 male</text>
-  <text x="565" y="329" text-anchor="middle" font-size="11" fill="#5F5E5A">pins 2 and 3, pin 5 free</text>
+  <text x="565" y="329" text-anchor="middle" font-size="11" fill="#5F5E5A">pins 2, 3 and 5 (GND)</text>
 
   <!-- protection diode pulled -->
   <g transform="translate(655,300)">
@@ -83,11 +83,11 @@
   <g font-size="12">
     <text x="60" y="490" font-weight="600" fill="#2C2C2A">The null-modem cable crosses 2 and 3:</text>
     <line x1="60" y1="508" x2="96" y2="508" stroke="#1D9E75" stroke-width="2"/>
-    <text x="104" y="512" fill="#2C2C2A">bridge pin 3 (TX, idle −6 V) → PC pin 2 (RX): commands to the simulator</text>
+    <text x="104" y="512" fill="#2C2C2A">bridge pin 3 (TX, idle −5 V) → PC pin 2 (RX): commands to the simulator</text>
     <line x1="60" y1="530" x2="96" y2="530" stroke="#7F77DD" stroke-width="2"/>
     <text x="104" y="534" fill="#2C2C2A">PC pin 3 (TX, idle −12 V) → bridge pin 2 (RX): the simulator's answers</text>
-    <text x="60" y="566" fill="#5F5E5A">Pin 5 is free on the bridge: the ground comes over USB from the same PC.</text>
+    <text x="60" y="566" fill="#5F5E5A">Ground: USB from the same PC, even if the adapters don't carry pin 5.</text>
     <text x="60" y="586" fill="#5F5E5A">Pull the diode 3 → 2 first: the PC holds the bridge's pin 2 at −12 V, the diode would conduct.</text>
-    <text x="60" y="606" fill="#5F5E5A">A straight (1:1) cable does not work. Put the diode back before the cockpit.</text>
+    <text x="60" y="606" fill="#5F5E5A">A straight (1:1) cable does not work here. At the cockpit the diode is optional.</text>
   </g>
 </svg>

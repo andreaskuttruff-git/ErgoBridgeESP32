@@ -45,14 +45,19 @@ The PC app on the other end is ErgoWattControl, a separate repository.
 
 ## Hardware facts that are easy to get wrong
 
-- The cockpit gets only DB9 pins 2 and 3. **Pin 5 stays free**, so the cockpit gets no ground.
-- Against the bridge's GND, pin 3 shows about −6 V and pin 2 about +2.5 V (the 4.7 kΩ pull-up against the MAX3232's
-  ~5 kΩ input).
-- The protection diode, pin 3 to pin 2, stays in for the cockpit but must be pulled for a loop test on a PC COM
-  port. The PC idles at −12 V, so the diode would conduct all the time.
+- The cockpit gets DB9 pins 2, 3 and **5**, wired 1:1. Pin 5 is the common ground: without it the cockpit doesn't
+  answer at all. (Until 2026-12-06 the docs said pin 5 stays free; that was wrong, the Daum PC cable wires it.)
+- The pull-up is 1 kΩ from the ESP32's 5 V pin to pin 2 (R1IN). One HW-027 module; the second one that used to be
+  the pull-up is gone.
+- Against the bridge's GND, with nothing plugged in, pin 3 shows about −5 V and pin 2 about +4.5 V (the 1 kΩ against
+  the MAX3232's ~5 kΩ input).
+- The protection diode, pin 3 to pin 2, is optional. The bridge runs at the cockpit without it; with it at the cockpit
+  untested since the ground fix. It must be pulled for a loop test on a PC COM port: the PC idles at −12 V, so the
+  diode would conduct all the time.
 - GPIO12 is a strapping pin: no external pull-up, ever.
 - After soldering on the board, the owner goes through [docs/checklist.md](docs/checklist.md) before power goes on.
-  Measured faults so far were swapped pins 2/3 at the DB9 and a loose USB contact.
+  Measured faults so far: swapped pins 2/3 at the DB9 (twice; with the cockpit plugged in pin 3 then sits near +5 V),
+  a loose USB contact, and the module's GND not connected (pin 3 at +2.5 V instead of −5 V).
 
 ## Working rules
 

@@ -67,23 +67,19 @@ whether it is (unnecessarily) paired.
 ## Hardware
 
 - ESP32 dev board (ESP32-WROOM-32 / `esp32dev`)
-- MAX3232 RS232 ↔ TTL converter for 3.3 V with **both drivers usable** (T1 for transmit, T2 for the pull-up).
-  Many cheap DB9 modules only bring out channel 1; then T2 has to be soldered to the chip (T2OUT = pin 7,
-  T2IN = pin 10). A two-channel module with pin headers and no DB9 is the easiest.
-  **Or two one-channel mini modules** (e.g. HW-027, the 16 × 10 mm boards without DB9), as in the bridge built
-  here: module A does transmit and receive, module B only replaces T2 – its T1IN to GND, its T1OUT through
-  the 4.7 kΩ to pin 2, its receiver stays unused. Both on 3.3 V and GND.
-- a serial cable with a **male** DB9 end, cut off (wires for pins 2 and 3 are enough), or a solder-type male DB9
-- a 4.7 kΩ resistor
-- recommended: a diode (1N4148, 1N4004 …) from pin 3 (anode) to pin 2 (cathode) – protects the cockpit's
-  opto-coupler if pins 2 and 3 get swapped; best pluggable, it has to come out for the loop test on a PC
+- MAX3232 RS232 ↔ TTL converter for 3.3 V; one channel is enough (T1 transmit, R1 receive), e.g. a HW-027
+  mini module (16 × 10 mm, no DB9), as in the bridge built here
+- a serial cable with a **male** DB9 end, cut off (wires for pins 2, 3 and 5), or a solder-type male DB9
+- a 1 kΩ resistor (pull-up from the ESP32's 5 V pin to pin 2)
+- optional: a diode (1N4148, 1N4004 …) from pin 3 (anode) to pin 2 (cathode); best pluggable, it has to come
+  out for the loop test on a PC. The bridge runs at the cockpit without it.
 - 5 V USB power supply
 - optional: a push button (test mode) from GPIO12 to GND, and an LED with series resistor from GPIO2 to GND
   (the firmware works without them)
 
 ### Wiring
 
-![Wiring: USB power supply, ESP32, MAX3232 with 4.7 kOhm pull-up, male DB9 straight onto the cockpit](docs/wiring.svg)
+![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit](docs/wiring.svg)
 
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
 ergo_bike 8008 TRS:
@@ -91,18 +87,18 @@ ergo_bike 8008 TRS:
 | ESP32-WROOM-32 | MAX3232 | Cockpit DB9 | Purpose |
 |---|---|---|---|
 | 3V3 | VCC | – | supply: **3.3 V, not 5 V** – the ESP32 pins are not 5 V tolerant |
-| GND | GND | – | ground of ESP32 and MAX3232 only; the cockpit gets no ground |
+| GND | GND | pin 5 | common ground – **pin 5 is needed**, without it the cockpit doesn't answer |
 | GPIO17 (TX2) | T1IN → T1OUT | pin 3 | ESP32 transmits to the cockpit |
 | GPIO16 (RX2) | R1OUT ← R1IN | pin 2 | cockpit transmits to the ESP32 |
-| – | T2IN to GND → T2OUT | via **4.7 kΩ** to pin 2 | pull-up for the receive line, always on |
+| 5V | – | via **1 kΩ** to pin 2 | pull-up for the receive line, always on |
 
-With two one-channel modules read the T2 row as module B: **T1IN to GND, T1OUT via 4.7 kΩ to pin 2**; the
-three rows above are module A. The bridge built here, with test button, LED, BOOT button and the 10 µF on EN
-(flashing without holding BOOT):
+Pins 2, 3 and 5 go **1:1** to the cockpit (2 to 2, 3 to 3, 5 to 5). The bridge built here, with test button, LED,
+BOOT button and the 10 µF on EN (flashing without holding BOOT):
 
-![Wiring as built: ESP32, two HW-027 modules, 4.7 kOhm pull-up, protection diode, male DB9, LED, BOOT and test button, 10 uF on EN](docs/wiring-two-modules.svg)
+![Wiring as built: ESP32, one HW-027 module, 1 kOhm pull-up from 5 V, optional diode, male DB9 with pins 2, 3 and 5, LED, BOOT and test button, 10 uF on EN](docs/wiring-as-built.svg)
 
-The same bridge in its housing: perfboard on standoffs, the ESP32 on female headers, the two HW-027 modules
+The same bridge in its housing (the photos show the first build, which still had a second HW-027 module as the
+pull-up; it is now replaced by the 1 kΩ): perfboard on standoffs, the ESP32 on female headers, the HW-027 modules
 beside it, the pluggable diode, USB panel socket with a short extension, test and BOOT buttons and the LED in
 the walls, the serial cable through a cable gland:
 
@@ -113,7 +109,7 @@ the walls, the serial cable through a cable gland:
 
 On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
 
-![HW-027 module with its eight pads labelled: left GND, VCC, R1IN, T1OUT; right R1OUT, T1IN, VCC, GND; and where each goes on module A and module B](docs/hw-027-pads.jpg)
+![HW-027 module with its eight pads labelled: left GND, VCC, R1IN, T1OUT; right R1OUT, T1IN, VCC, GND; and where each one goes](docs/hw-027-pads.jpg)
 
 | Pad | Signal | Measured |
 |---|---|---|
@@ -123,20 +119,22 @@ On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, aga
 | arrow pointing to the chip, other side | T1IN | tied to GND: T1OUT goes to about +5.5 V |
 | + / − | VCC / GND | |
 
-Why the resistor: the original Daum PC cable, as measured, runs pins 2 and 3 straight through, feeds the PC's
-DTR (pin 4) through 4.8 kΩ onto the pin-2 line and connects nothing else – only two wires reach the cockpit.
-The cockpit's interface is probably opto-isolated: its output only pulls the receive line down (most likely
-towards pin 3), the high level has to come from the PC side. Here the MAX3232's second driver takes DTR's place:
-with T2IN tied to GND, T2OUT sits at about +5.5 V and pulls pin 2 up through the 4.7 kΩ. Without it nothing
-arrives from the cockpit; a bare 3.3 V TTL connection without the MAX3232 doesn't work either.
+Why the resistor and pin 5: the original Daum PC cable, as measured, runs pins 2, 3 and 5 straight through and
+feeds the PC's DTR (pin 4) through 4.8 kΩ onto the pin-2 line. The cockpit's output on pin 2 only pulls the line
+down, towards its ground on pin 5; the high level has to come from the PC side. Here the 1 kΩ from the ESP32's
+5 V pin takes DTR's place. Without the pull-up nothing arrives from the cockpit, and without pin 5 the cockpit
+has no common ground with the bridge and doesn't answer at all (tested on 2026-12-06). A bare 3.3 V TTL
+connection without the MAX3232 doesn't work either.
 
 - Check the cut cable with a multimeter (continuity) – wire colours of serial cables aren't standardised, and
   some cables only wire unusual pins (one tested here had pins 2 and 6). Pin numbers, looking at the male
   connector's pins with the wide row on top: pin 1 top left, pin 5 top right, pin 6 bottom left, pin 9 bottom
-  right (from the solder side it is mirrored). Insulate the unused wires one by one; pin 5 (ground) stays free.
-- Check with power on, before plugging into the cockpit: pin 3 about −6 V and pin 2 about +2.5 V against the
-  bridge's GND (pin 2 is the pull-up against the receiver's ~5 kΩ input). Swapped values mean pins 2 and 3 are
-  swapped.
+  right (from the solder side it is mirrored – the easy way to swap pins 2 and 3). Insulate the unused wires one
+  by one; pins 2, 3 and 5 are used.
+- Check with power on, before plugging into the cockpit: pin 3 about −5 V and pin 2 about +4.5 V against the
+  bridge's GND (pin 2 is the 1 kΩ pull-up against the receiver's ~5 kΩ input). Swapped values mean pins 2 and 3
+  are swapped. Pin 3 at about +2.5 V with nothing plugged in: the MAX3232 module has no GND. With the cockpit
+  plugged in, pin 3 near +5 V means pins 2 and 3 are swapped in the cable: the cockpit's output is driving pin 3.
 - Before the first power-up: the continuity and short-circuit checklist [docs/checklist.md](docs/checklist.md),
   printable as [docs/checklist.html](docs/checklist.html) (A4, boxes to tick, fields for measured values).
 - MAX3232 modules label their TTL pins inconsistently (TXD/RXD from either side); swapped RX/TX does no harm,
@@ -146,8 +144,9 @@ arrives from the cockpit; a bare 3.3 V TTL connection without the MAX3232 doesn'
 
 #### Alternative: behind the original Daum PC cable
 
-The bridge can also take the PC's place at the end of the Daum cable. Then it needs a **male** DB9 and no
-resistor of its own (the cable has it): T1OUT to pin 3, R1IN to pin 2, T2OUT to pin 4 (DTR).
+The bridge can also take the PC's place at the end of the Daum cable. Then it needs a **male** DB9 and no 1 kΩ
+(the cable has its 4.8 kΩ): T1OUT to pin 3, R1IN to pin 2, GND to pin 5, and the ESP32's 5 V pin to pin 4 (DTR).
+Not tested.
 
 ## Test mode
 
@@ -184,7 +183,7 @@ the ergometer: app → Bluetooth → bridge → RS232 → PC and back.
 
 In short: pull the protection diode, connect bridge → female/female gender changer → **null-modem** cable → PC COM
 port, power the bridge by USB from the same PC, then run `python tools/cockpit_sim.py COM1` and connect the app.
-`unknown bytes` in the simulator's summary must stay 0. Put the diode back before going to the cockpit.
+`unknown bytes` in the simulator's summary must stay 0. At the cockpit the diode is optional.
 
 The full procedure, the expected output, troubleshooting and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 

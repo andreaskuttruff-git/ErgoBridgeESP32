@@ -23,7 +23,8 @@ ergo_bike 8008 TRS.
    The diode would then conduct from pin 3 to pin 2 all the time and pull the bridge's transmit line down. Nothing
    breaks, but the simulator receives nothing usable.
 2. **Connect:** bridge DB9 → gender changer → null-modem cable → PC COM port.
-3. **USB from the same PC.** Pin 5 is free on the bridge, so the common ground comes over USB.
+3. **USB from the same PC.** That gives the common ground even if the gender changer or the null-modem cable doesn't
+   carry pin 5.
 4. **Check the firmware:** the console (COM4, 115200 baud) must show `mode: normal (cockpit)`. If it shows
    `test 1: simulated cockpit`, press the test button until the mode is normal, send `t` on the console, or flash with
    `-e esp32` ([flashing.md](flashing.md)).
@@ -49,8 +50,8 @@ ergo_bike 8008 TRS.
    4. Change the power in the app. Each step appears in the simulator as a `Set_Watt` line.
 8. **Disconnect:** stop the simulator. Within a few seconds the bridge reports
    `Cockpit not answering (no answer) - retrying every 3 s`, and the app shows the cockpit as not answering.
-9. **Put the diode back** before the bridge goes to the cockpit. Check it: pin 3 about −6 V, pin 2 about +2.5 V
-   against the bridge's GND, with USB power and nothing plugged in.
+9. **Before the cockpit:** the diode is optional there, put it back only if you want it. Check pin 3 about −5 V and
+   pin 2 about +4.5 V against the bridge's GND, with USB power and nothing plugged in.
 
 ## Reading the result
 
@@ -85,7 +86,7 @@ use it here) and `--main`.
 | Who | Does |
 |---|---|
 | Script / Claude | starts the simulator, checks that the bridge has the cockpit, reads all logs at the end and judges the result |
-| Person | pulls the diode, connects the cables, starts the app, connects it, changes the power, says when done, puts the diode back |
+| Person | pulls the diode, connects the cables, starts the app, connects it, changes the power, says when done, puts the diode back if wanted |
 
 1. **Person:** pull the diode and connect as in the wiring above.
 2. **Script:** start the simulator for long enough, e.g. 15 minutes, in the background. Wait about 6 s, then check
@@ -123,7 +124,7 @@ use it here) and `--main`.
    If the app log says `ErgoBridge: Cockpit-Typ noch unbekannt, max. 400 W`, the app connected before the bridge had
    the cockpit. That is harmless: as soon as the cockpit answers, the log follows with
    `ErgoBridge reports the cockpit connected`.
-6. **Person:** put the diode back.
+6. **Person:** put the diode back if wanted (optional at the cockpit).
 
 The run on 2026-11-29 for reference. Right after connecting, the app set 100 W. The change to 120 W came as 105,
 115, 120. Then 150 W, then back down to 100 W. 27 `Set_Watt` commands in all, `unknown bytes 0`, heap unchanged at
