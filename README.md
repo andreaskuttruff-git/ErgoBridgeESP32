@@ -82,13 +82,19 @@ whether it is (unnecessarily) paired.
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
 ergo_bike 8008 TRS:
 
-| ESP32-WROOM-32 | MAX3232 | Cockpit DB9 | Purpose |
-|---|---|---|---|
-| 3V3 | VCC | – | supply: **3.3 V, not 5 V** – the ESP32 pins are not 5 V tolerant |
-| GND | GND | pin 5 | common ground – **pin 5 is needed**, without it the cockpit doesn't answer |
-| GPIO17 (TX2) | T1IN → T1OUT | pin 3 | ESP32 transmits to the cockpit |
-| GPIO16 (RX2) | R1OUT ← R1IN | pin 2 | cockpit transmits to the ESP32 |
-| 5V | – | via **1 kΩ** to pin 2 | pull-up for the receive line, always on |
+| ESP32-WROOM-32 | Header pin | MAX3232 | Cockpit DB9 | Purpose |
+|---|---|---|---|---|
+| 3V3 | J2-1 | VCC | – | supply: **3.3 V, not 5 V** – the ESP32 pins are not 5 V tolerant |
+| GND | J2-14 | GND | pin 5 | common ground – **pin 5 is needed**, without it the cockpit doesn't answer |
+| GPIO17 (TX2) | J3-11 | T1IN → T1OUT | pin 3 | ESP32 transmits to the cockpit |
+| GPIO16 (RX2) | J3-12 | R1OUT ← R1IN | pin 2 | cockpit transmits to the ESP32 |
+| 5V | J2-19 | – | via **1 kΩ** to pin 2 | pull-up for the receive line, always on |
+| EN | J2-2 | – | – | 10 µF to GND (flashing without holding BOOT) |
+| GPIO2 | J3-15 | – | – | LED via 100 Ω to GND |
+| GPIO12 | J2-13 | – | – | test button to GND (no pull-up resistor) |
+
+Header pins as on the ESP32 DevKitC: J2 is the header on the 3V3 side, J3 the one opposite; pin 1 of both is at
+the antenna end.
 
 Pins 2, 3 and 5 go **1:1** to the cockpit (2 to 2, 3 to 3, 5 to 5). The 10 µF from EN to GND lets the board be
 flashed without holding BOOT. The bridge built here also has a BOOT button from GPIO0 to GND in the housing wall,
