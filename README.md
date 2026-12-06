@@ -47,13 +47,16 @@ Behaviour worth knowing:
 | App | State |
 |---|---|
 | ErgoWattControl | tested at the real cockpit: power, cadence, pulse, target power |
-| MyWhoosh | ridden: connects as smart trainer, heart rate and cadence sensor; the power arrives; ERG in workouts sets the cockpit's power (5 W steps) |
+| MyWhoosh | ridden: connects as smart trainer, heart rate and cadence sensor; the power arrives; ERG in workouts sets the cockpit's power (5 W steps); **routes not supported yet**, shifting is missing (see below) |
 
 MyWhoosh's device screen with the bridge connected:
 
 <img src="docs/mywhoosh-devices.png" alt="MyWhoosh device connection screen: the ErgoBridge connected as smart trainer, heart rate and cadence, ready to ride" width="560">
 
 ### Simulation mode (routes)
+
+> **Not usable yet:** routes in MyWhoosh and similar apps need shifting while riding, and that isn't built yet
+> (see [shifting](#shifting) below). The simulation itself is in place and tested on the PC.
 
 On routes an app doesn't send a power but the gradient, wind and resistances (FTMS *Set Indoor Bike Simulation*).
 The Daum cockpit only knows a power, so the bridge works it out, the same way ErgoWattControl does on its routes:
@@ -103,7 +106,7 @@ Or over USB from Windows PowerShell (bridge on COM10):
 $p = New-Object System.IO.Ports.SerialPort COM10, 115200; $p.Open(); $p.WriteLine("m 130"); Start-Sleep 1; $p.ReadExisting(); $p.Close()
 ```
 
-Shifting while riding is still missing: the cockpit's own +/- keys don't reach the bridge in free training (the Daum
+<a id="shifting"></a>Shifting while riding is still missing: the cockpit's own +/- keys don't reach the bridge in free training (the Daum
 protocol only uses the gear in the cockpit's own distance programs). Two push buttons on the bridge for gear up and
 down are planned. Until then a low start gear (`--gear 1` in ErgoBridgeSetup, or `G 1` on the console) helps.
 
