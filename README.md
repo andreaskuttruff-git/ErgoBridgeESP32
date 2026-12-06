@@ -88,7 +88,7 @@ On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, aga
 | arrow pointing away from the chip, on the side of chip pin 1 | T1OUT | about −5.5 V |
 | arrow pointing to the chip, same side | R1IN | about 4.5 V (1 kΩ from 5 V against ~5 kΩ to GND inside) |
 | arrow pointing away from the chip, other side | R1OUT | about 3.3 V |
-| arrow pointing to the chip, other side | T1IN | tied to GND: T1OUT goes to about +5.5 V |
+| arrow pointing to the chip, other side | T1IN | about 3.3 V (GPIO17 idles high, T1OUT then about −5 V) |
 | + / − | VCC / GND | |
 
 The bridge plugs straight onto the cockpit's **female** DB9 connector (underside of the cockpit), checked on an
