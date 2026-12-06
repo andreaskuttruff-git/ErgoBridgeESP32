@@ -13,6 +13,9 @@ constexpr const char* BridgeServiceUuid = "c7b6d000-4e2a-4f69-9a5e-2d0e8b3f1a01"
 /// Read/notify, 9 bytes: version (1), flags (bit 0: cockpit connected), cockpit type (int8, -1 = unknown),
 /// max. watt of the cockpit (uint16), current target limit (uint16), target watt (uint16).
 constexpr const char* BridgeStatusCharUuid = "c7b6d001-4e2a-4f69-9a5e-2d0e8b3f1a01";
+/// Read/write, 6 bytes (ride::encodeRiderSettings): rider and bike weight, start gear. A valid write is stored in
+/// flash; ErgoBridgeSetup (shipped with ErgoWattControl) writes it.
+constexpr const char* BridgeSettingsCharUuid = "c7b6d002-4e2a-4f69-9a5e-2d0e8b3f1a01";
 
 /// User Data Service and its Weight characteristic (uint16, 0.005 kg).
 constexpr uint16_t UserDataService = 0x181C;
@@ -48,6 +51,14 @@ ServerCallbacks serverCallbacks;
 ControlPointCallbacks controlPointCallbacks;
 WeightCallbacks weightCallbacks;
 
+class SettingsCallbacks : public NimBLECharacteristicCallbacks {
+    void onWrite(NimBLECharacteristic* characteristic, NimBLEConnInfo&) override {
+        const NimBLEAttValue value = characteristic->getValue();
+        instance->onSettingsWrite(value.data(), value.size());
+    }
+};
+SettingsCallbacks settingsCallbacks;
+
 void setFixedValue(NimBLECharacteristic* c, const uint8_t* data, size_t length) {
     c->setValue(data, length);
 }
@@ -61,10 +72,12 @@ void notifySubscribers(NimBLECharacteristic* c, const uint8_t* data, size_t leng
 
 } // namespace
 
-BleBridge::BleBridge(daum::DaumBike& bike, ride::RideSimulator& simulator, WeightWritten weightWritten)
+BleBridge::BleBridge(daum::DaumBike& bike, ride::RideSimulator& simulator, WeightWritten weightWritten,
+                     SettingsWritten settingsWritten)
     : bike_(bike),
       simulator_(simulator),
       weightWritten_(std::move(weightWritten)),
+      settingsWritten_(std::move(settingsWritten)),
       control_([&bike](int watt) {
                    bike.setTargetWatt(watt);
                    return bike.targetWatt();
@@ -126,6 +139,8 @@ void BleBridge::begin() {
     NimBLEService* bs = server_->createService(BridgeServiceUuid);
     bridgeStatus_ = bs->createCharacteristic(BridgeStatusCharUuid, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
     refreshStatus(bike_.snapshot());
+    settings_ = bs->createCharacteristic(BridgeSettingsCharUuid, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
+    settings_->setCallbacks(&settingsCallbacks);
 
     server_->start();
 
@@ -189,6 +204,23 @@ void BleBridge::onWeightWrite(const uint8_t* data, size_t length) {
     Serial.printf("BLE: app wrote the rider's weight: %.1f kg\n", kg);
     if (weightWritten_)
         weightWritten_(kg);
+}
+
+void BleBridge::publishSettings(const ride::RiderSettings& settings) {
+    if (settings_ == nullptr)
+        return;
+    uint8_t value[ride::RiderSettingsLength];
+    settings_->setValue(value, ride::encodeRiderSettings(settings, value));
+}
+
+void BleBridge::onSettingsWrite(const uint8_t* data, size_t length) {
+    ride::RiderSettings s;
+    if (!ride::decodeRiderSettings(data, length, s)) {
+        Serial.printf("BLE: settings written with %u bytes, invalid - ignored\n", static_cast<unsigned>(length));
+        return;
+    }
+    if (settingsWritten_)
+        settingsWritten_(s);
 }
 
 void BleBridge::runSimulation(const daum::BikeSnapshot& s, uint32_t nowMs) {

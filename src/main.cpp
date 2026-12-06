@@ -5,11 +5,13 @@
 #include <Preferences.h>
 
 #include <atomic>
+#include <mutex>
 
 #include "BleBridge.h"
 #include "DaumBike.h"
 #include "Panel.h"
 #include "RideSimulator.h"
+#include "RiderSettings.h"
 #include "SimulatedCockpit.h"
 
 namespace {
@@ -120,17 +122,30 @@ daum::DaumBike bike(cockpitPort, arduinoClock, logLine);
 
 // ---- Weights for the simulation mode: rider + bike, kept in flash (NVS) across power cycles and firmware updates.
 constexpr const char* SettingsNamespace = "ergobridge";
-constexpr float DefaultRiderKg = 75;
-constexpr float DefaultBikeKg = 10;
-constexpr float MinRiderKg = 20;
-constexpr float MaxRiderKg = 220;
-constexpr float MaxBikeKg = 30;
+using ride::MaxBikeKg;
+using ride::MaxRiderKg;
+using ride::MinRiderKg;
+const ride::RiderSettings DefaultSettings;
 Preferences settings;
 ride::RideSimulator rideSimulator;
-std::atomic<float> riderKg{DefaultRiderKg};
-std::atomic<float> bikeKg{DefaultBikeKg};
+std::atomic<float> riderKg{DefaultSettings.riderKg};
+std::atomic<float> bikeKg{DefaultSettings.bikeKg};
+std::atomic<int> startGear{DefaultSettings.startGear};
 /// The rider's weight came from an app (User Data Service) and is not stored.
 std::atomic<bool> riderKgFromApp{false};
+
+/// Settings written over Bluetooth (ErgoBridgeSetup), stored by the main loop: NVS is not touched from the BLE task.
+std::mutex pendingMutex;
+bool settingsPending = false;
+ride::RiderSettings pendingSettings;
+
+ride::RiderSettings currentSettings() {
+    ride::RiderSettings s;
+    s.riderKg = riderKg.load();
+    s.bikeKg = bikeKg.load();
+    s.startGear = startGear.load();
+    return s;
+}
 
 void applyWeights() {
     rideSimulator.setMassKg(riderKg.load() + bikeKg.load());
@@ -144,7 +159,38 @@ void onAppWeight(double kg) {
     applyWeights();
 }
 
-BleBridge ble(bike, rideSimulator, onAppWeight);
+void onSettingsWritten(const ride::RiderSettings& s) {
+    std::lock_guard<std::mutex> lock(pendingMutex);
+    pendingSettings = s;
+    settingsPending = true;
+}
+
+BleBridge ble(bike, rideSimulator, onAppWeight, onSettingsWritten);
+
+/// Stores settings an app wrote; called from loop().
+void applyPendingSettings() {
+    ride::RiderSettings s;
+    {
+        std::lock_guard<std::mutex> lock(pendingMutex);
+        if (!settingsPending)
+            return;
+        settingsPending = false;
+        s = pendingSettings;
+    }
+    riderKg = s.riderKg;
+    bikeKg = s.bikeKg;
+    startGear = s.startGear;
+    riderKgFromApp = false;
+    settings.putFloat("riderKg", s.riderKg);
+    settings.putFloat("bikeKg", s.bikeKg);
+    settings.putInt("startGear", s.startGear);
+    applyWeights();
+    rideSimulator.setGear(s.startGear);
+    ble.publishRiderWeight(s.riderKg);
+    ble.publishSettings(s);
+    Serial.printf("[%7.1f] settings from Bluetooth stored: rider %.1f kg, bike %.1f kg, start gear %d\n",
+                  millis() / 1000.0, s.riderKg, s.bikeKg, s.startGear);
+}
 panel::Button testButton;
 panel::EchoCheck echo;
 std::atomic<bool> echoOk{false};
@@ -222,8 +268,9 @@ TaskHandle_t cockpitTaskHandle = nullptr;
 void printSimulation() {
     ftms::SimulationParams p;
     const bool on = ble.simulation(p);
-    Serial.printf("sim: %s, rider %.1f kg%s + bike %.1f kg, gear %d", on ? "on" : "off", riderKg.load(),
-                  riderKgFromApp.load() ? " (from the app)" : "", bikeKg.load(), rideSimulator.gear());
+    Serial.printf("sim: %s, rider %.1f kg%s + bike %.1f kg, gear %d (start gear %d)", on ? "on" : "off",
+                  riderKg.load(), riderKgFromApp.load() ? " (from the app)" : "", bikeKg.load(), rideSimulator.gear(),
+                  startGear.load());
     if (on)
         Serial.printf(", grade %+.1f %%, wind %.1f m/s, crr %.4f, cw %.2f", p.grade * 100, p.windMps, p.crr, p.cw);
     Serial.println();
@@ -277,12 +324,13 @@ void setWeight(const char* line, bool rider) {
     applyWeights();
     if (rider)
         ble.publishRiderWeight(kg);
+    ble.publishSettings(currentSettings());
     Serial.printf("%s weight %.1f kg stored, simulated mass %.1f kg\n", rider ? "rider" : "bike", kg,
                   rideSimulator.massKg());
 }
 
 /// Console commands (115200 baud): "w 150" sets 150 W, "s" prints the status, "t" = next mode (like the test button),
-/// "m 130" / "b 12" store the rider's / bike's weight, "g 5" sets the gear, "+" / "-" shift.
+/// "m 130" / "b 12" store the rider's / bike's weight, "G 3" stores the start gear, "g 5" sets the gear, "+" / "-" shift.
 void handleConsole() {
     static char line[32];
     static size_t length = 0;
@@ -305,6 +353,15 @@ void handleConsole() {
             setMode(panel::nextMode(mode.load()));
         } else if (line[0] == 'm' || line[0] == 'b') {
             setWeight(line, line[0] == 'm');
+        } else if (line[0] == 'G') {
+            float gear = 0;
+            if (numberAfter(line, gear) && gear >= ride::MinGear && gear <= ride::MaxGear) {
+                startGear = static_cast<int>(gear);
+                settings.putInt("startGear", startGear.load());
+                rideSimulator.setGear(startGear.load());
+                ble.publishSettings(currentSettings());
+            }
+            Serial.printf("start gear %d (stored), gear now %d\n", startGear.load(), rideSimulator.gear());
         } else if (line[0] == 'g') {
             float gear = 0;
             if (numberAfter(line, gear))
@@ -316,7 +373,7 @@ void handleConsole() {
             Serial.printf("gear %d\n", rideSimulator.gear());
         } else if (line[0] != '\0') {
             Serial.println("commands: w <watt> = set power, s = status, t = next mode, m <kg> = rider weight, "
-                           "b <kg> = bike weight, g <1-28> = gear, + / - = shift");
+                           "b <kg> = bike weight, G <1-28> = start gear, g <1-28> = gear, + / - = shift");
         }
     }
 }
@@ -332,15 +389,23 @@ void setup() {
     simulatedCockpit.enableLive(arduinoClock);
     uartPort.begin();
     settings.begin(SettingsNamespace, false);
-    riderKg = settings.getFloat("riderKg", DefaultRiderKg);
-    bikeKg = settings.getFloat("bikeKg", DefaultBikeKg);
+    riderKg = settings.getFloat("riderKg", DefaultSettings.riderKg);
+    bikeKg = settings.getFloat("bikeKg", DefaultSettings.bikeKg);
+    startGear = settings.getInt("startGear", DefaultSettings.startGear);
+    if (!ride::validRiderSettings(currentSettings())) { // a damaged or foreign value: back to the defaults
+        riderKg = DefaultSettings.riderKg;
+        bikeKg = DefaultSettings.bikeKg;
+        startGear = DefaultSettings.startGear;
+    }
     applyWeights();
+    rideSimulator.setGear(startGear.load());
     Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX), test button GPIO12, LED GPIO2");
     Serial.printf("mode: %s\n", panel::modeName(mode.load()));
     // Core 1: the cockpit; core 0 is left to the Bluetooth stack.
     xTaskCreatePinnedToCore(cockpitTask, "cockpit", 6144, nullptr, 2, &cockpitTaskHandle, 1);
     ble.begin();
     ble.publishRiderWeight(riderKg.load());
+    ble.publishSettings(currentSettings());
     Serial.printf("simulation mode: rider %.1f kg + bike %.1f kg (set with \"m <kg>\" / \"b <kg>\"), gear %d\n",
                   riderKg.load(), bikeKg.load(), rideSimulator.gear());
 }
@@ -348,6 +413,7 @@ void setup() {
 void loop() {
     static uint32_t lastStatus = 0;
     handleConsole();
+    applyPendingSettings();
     updatePanel();
     ble.update(millis());
     if (millis() - lastStatus >= StatusEveryMs) {

@@ -6,6 +6,7 @@
 #include <cmath>
 
 #include "RideSimulator.h"
+#include "RiderSettings.h"
 
 using namespace ride;
 
@@ -142,6 +143,39 @@ void test_mass_and_gear_are_limited() {
     TEST_ASSERT_EQUAL(MaxGear, sim.gear());
 }
 
+void test_rider_settings_round_trip() {
+    RiderSettings s;
+    s.riderKg = 130.4f;
+    s.bikeKg = 12.5f;
+    s.startGear = 3;
+    uint8_t buf[RiderSettingsLength];
+    TEST_ASSERT_EQUAL_size_t(6, encodeRiderSettings(s, buf));
+    const uint8_t expected[] = {1, 0x18, 0x05, 0x7D, 0x00, 3}; // 1304, 125
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, buf, 6);
+    RiderSettings back;
+    TEST_ASSERT_TRUE(decodeRiderSettings(buf, 6, back));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 130.4f, back.riderKg);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 12.5f, back.bikeKg);
+    TEST_ASSERT_EQUAL(3, back.startGear);
+}
+
+void test_rider_settings_reject_bad_input() {
+    RiderSettings out;
+    out.riderKg = 99;
+    const uint8_t wrongVersion[] = {2, 0x18, 0x05, 0x7D, 0x00, 3};
+    const uint8_t tooLight[] = {1, 100, 0, 0x7D, 0x00, 3};      // 10 kg rider
+    const uint8_t heavyBike[] = {1, 0x18, 0x05, 0x2D, 0x01, 3}; // 30.1 kg bike
+    const uint8_t gear0[] = {1, 0x18, 0x05, 0x7D, 0x00, 0};
+    const uint8_t gear29[] = {1, 0x18, 0x05, 0x7D, 0x00, 29};
+    TEST_ASSERT_FALSE(decodeRiderSettings(wrongVersion, 6, out));
+    TEST_ASSERT_FALSE(decodeRiderSettings(tooLight, 6, out));
+    TEST_ASSERT_FALSE(decodeRiderSettings(heavyBike, 6, out));
+    TEST_ASSERT_FALSE(decodeRiderSettings(gear0, 6, out));
+    TEST_ASSERT_FALSE(decodeRiderSettings(gear29, 6, out));
+    TEST_ASSERT_FALSE(decodeRiderSettings(gear0, 5, out));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, 99, out.riderKg); // untouched
+}
+
 int main(int, char**) {
     UNITY_BEGIN();
     RUN_TEST(test_gear_table_matches_ergowattcontrol_mtb);
@@ -155,5 +189,7 @@ int main(int, char**) {
     RUN_TEST(test_higher_gear_means_more_power_and_speed);
     RUN_TEST(test_restart_sends_at_once);
     RUN_TEST(test_mass_and_gear_are_limited);
+    RUN_TEST(test_rider_settings_round_trip);
+    RUN_TEST(test_rider_settings_reject_bad_input);
     return UNITY_END();
 }

@@ -20,7 +20,7 @@ reconnect and re-initialisation after a cockpit reset).
 | M3b | Test mode (button, LED, signal test), cockpit simulator for a PC COM port | done, tested on the board |
 | M4 | RS232 hardware (MAX3232) on the real cockpit | done, tested on the ergo_bike 8008 TRS with ErgoWattControl (power, cadence, pulse) |
 | M5 | Real rides, reconnect tests | |
-| M6 | Simulation mode (grade → power) for Zwift & co. | started: MyWhoosh ridden, power arrives, ERG workouts set the power; simulation mode built (firmware 0.3.0, unit tests, on the bridge), not yet ridden; shifting buttons still missing |
+| M6 | Simulation mode (grade → power) for Zwift & co. | started: MyWhoosh ridden, power arrives, ERG workouts set the power; simulation mode built (firmware 0.3.1, unit tests), settings tool ErgoBridgeSetup; not yet ridden; shifting buttons still missing |
 
 ## Bluetooth
 
@@ -33,7 +33,7 @@ The bridge advertises as **ErgoBridge** with these services:
 | Heart Rate 0x180D | the cockpit's pulse, when it has one |
 | Device Information 0x180A | manufacturer, model, firmware version |
 | User Data 0x181C | Weight 0x2A98 (read/write): the rider's weight for the simulation mode, if an app writes it |
-| ErgoBridge status `c7b6d000-4e2a-4f69-9a5e-2d0e8b3f1a01` | characteristic `c7b6d001-…`: version, cockpit connected, cockpit type, max. watt, target limit, target watt |
+| ErgoBridge status `c7b6d000-4e2a-4f69-9a5e-2d0e8b3f1a01` | characteristic `c7b6d001-…`: version, cockpit connected, cockpit type, max. watt, target limit, target watt; characteristic `c7b6d002-…` (read/write, 6 bytes): layout version 1, rider and bike weight in 0.1 kg (uint16 each), start gear – a valid write is stored in flash |
 
 Behaviour worth knowing:
 - Only the connection that sent *Request Control* may set the power; others can read.
@@ -59,13 +59,32 @@ On routes an app doesn't send a power but the gradient, wind and resistances (FT
 The Daum cockpit only knows a power, so the bridge works it out, the same way ErgoWattControl does on its routes:
 
 - **Virtual speed** = cadence × gear. The gear table is ErgoWattControl's MTB table: 28 gears, 2.0–7.4 m per crank
-  revolution. Start gear 8.
+  revolution. Start gear 8, adjustable.
 - **Power** = (mass × g × (gradient + rolling resistance) + air resistance) × speed, with the app's rolling and wind
   resistance. Every 2 s the average goes to the cockpit, rounded to 5 W, between 25 W and the cockpit's maximum.
   Downhill it stays at 25 W.
-- **Mass** = rider + bike. FTMS doesn't carry the weight; apps that use the User Data Service can write the rider's
-  weight there (the console then shows `BLE: app wrote the rider's weight`). Otherwise it comes from the console
-  and is kept in flash: set it once over USB, then any 5 V supply will do. Defaults: rider 75 kg, bike 10 kg.
+- **Mass** = rider + bike. FTMS doesn't carry the weight. The bridge keeps rider weight, bike weight and start gear
+  in flash; set them once, then any 5 V supply will do. Defaults: rider 75 kg, bike 10 kg, start gear 8. Apps that
+  use the User Data Service may also write the rider's weight there (the console then shows
+  `BLE: app wrote the rider's weight`); that value holds until the next restart and is not stored.
+
+**Setting them over Bluetooth: ErgoBridgeSetup.** A small Windows program that comes with the
+[ErgoWattControl](https://github.com/andreaskuttruff-git/ErgoWattControl) setup (start menu: *ErgoBridgeSetup*). It
+shows the values in a window and what the bridge has stored, and writes them on request. From the command line:
+
+```powershell
+Start-Process "$env:LOCALAPPDATA\Programs\ErgoWattControl\ErgoBridgeSetup.exe" -ArgumentList '--rider','130','--bike','12','--gear','1','--silent' -Wait -PassThru
+```
+
+`--silent` writes without a window and ends with an exit code (0 = done, 1 = wrong arguments, 2 = no bridge found or
+Bluetooth off, 3 = the bridge didn't take the values). Without `--silent` the window opens with these values in its
+fields. Values left out come from the last run; they are kept in `%APPDATA%\ErgoBridgeSetup\config.json`, the log
+next to it. A training app may stay connected meanwhile. Needs firmware 0.3.1 or newer.
+
+ErgoWattControl itself does the same: with the device *Bluetooth smart trainer*, its settings have a checkbox
+*Send weights and start gear to the ErgoBridge automatically* (default) that writes its rider weight, bike weight and start gear to the bridge when it
+connects, when they are changed, and as soon as the box is ticked; with the box unticked, *Send now* does it on
+request.
 
 Console commands for it (115200 baud):
 
@@ -73,11 +92,12 @@ Console commands for it (115200 baud):
 |---|---|
 | `m 130` | rider's weight in kg, stored |
 | `b 12` | bike's weight in kg, stored |
-| `g 5` | gear 1–28 (not stored, starts at 8) |
+| `G 3` | start gear 1–28, stored (also sets the gear now) |
+| `g 5` | gear 1–28 for now (not stored) |
 | `+` / `-` | one gear up / down |
 | `s` | status, with a `sim:` line: on/off, weights, gear, gradient |
 
-Setting the weight from Windows PowerShell (bridge on COM10):
+Or over USB from Windows PowerShell (bridge on COM10):
 
 ```powershell
 $p = New-Object System.IO.Ports.SerialPort COM10, 115200; $p.Open(); $p.WriteLine("m 130"); Start-Sleep 1; $p.ReadExisting(); $p.Close()
@@ -85,7 +105,7 @@ $p = New-Object System.IO.Ports.SerialPort COM10, 115200; $p.Open(); $p.WriteLin
 
 Shifting while riding is still missing: the cockpit's own +/- keys don't reach the bridge in free training (the Daum
 protocol only uses the gear in the cockpit's own distance programs). Two push buttons on the bridge for gear up and
-down are planned. Until then the gear is set on the console, `g 1` being the easiest.
+down are planned. Until then a low start gear (`--gear 1` in ErgoBridgeSetup, or `G 1` on the console) helps.
 
 While riding, every new target shows on the console as
 `sim: +4.5 % grade, gear 3, 140 kg, 12.0 km/h -> 185 W`.
@@ -183,10 +203,11 @@ walls, the serial cable through a cable gland:
 
 <img src="docs/bridge-closed.jpg" alt="The ErgoBridge closed: USB socket, BOOT and green test button on the short side, the panel LED in the long side" width="560">
 
-Opened: the ESP32 on female headers on a perfboard, the HW-027 below it with the 1 kΩ pull-up, the 10 µF top
-right, the USB extension coiled on the left, the serial cable through the gland on the right:
+Opened, turned to match the pin positions in the table and the checklist: the ESP32 on female headers on a perfboard, the HW-027
+above it with the 1 kΩ pull-up, the 10 µF bottom left, the serial cable through the gland on the left, the USB
+extension coiled on the right:
 
-<img src="docs/bridge-inside.jpg" alt="The ErgoBridge opened: ESP32 DevKitC on a perfboard, HW-027 MAX3232 module and 1 kOhm resistor below it, electrolytic capacitor top right, coiled USB extension on the left, serial cable through a cable gland on the right" width="700">
+<img src="docs/bridge-inside.jpg" alt="The ErgoBridge opened: ESP32 DevKitC on a perfboard, HW-027 MAX3232 module and 1 kOhm resistor above it, electrolytic capacitor bottom left, serial cable through a cable gland on the left, coiled USB extension on the right" width="700">
 
 Why the resistor and pin 5: the original Daum PC cable, as measured, runs pins 2, 3 and 5 straight through and
 feeds the PC's DTR (pin 4) through 4.8 kΩ onto the pin-2 line. The cockpit's output on pin 2 only pulls the line
