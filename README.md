@@ -177,7 +177,7 @@ For the housing, as in the bridge built here:
 
 ### Wiring
 
-![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit, 10 uF on EN, LED and test button](docs/wiring.svg)
+![Wiring: USB power supply, ESP32, MAX3232, 1 kOhm pull-up from 5 V, male DB9 with pins 2, 3 and 5 straight onto the cockpit, 10 uF on EN, LED and test button, shift buttons on GPIO22/23 through a stereo socket](docs/wiring.svg)
 
 On the HW-027 the pads are marked with arrows, not names (measured at 3.3 V, against GND):
 

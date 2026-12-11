@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="716" viewBox="0 0 680 716" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="912" viewBox="0 0 680 912" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title>ErgoBridge wiring</title>
-  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector; pin 5 of the DB9 goes to ground, pins 2, 3 and 5 are wired 1:1. A 1 kOhm resistor from the ESP32's 5 V pin pulls pin 2 up, replacing DTR and the resistor inside the original Daum cable. A 10 uF capacitor from EN to ground lets the board be flashed without holding BOOT. A test button from GPIO12 to ground switches the test modes; a red LED with 100 Ohm from GPIO2 to ground shows the state.</desc>
+  <desc>A 5 V USB power supply feeds the ESP32. ESP32 3V3, GND, GPIO17 (TX2) and GPIO16 (RX2) go to a MAX3232. T1OUT goes to pin 3 and R1IN to pin 2 of a male DB9 (the end of a cut serial cable) plugged straight onto the cockpit's female connector; pin 5 of the DB9 goes to ground, pins 2, 3 and 5 are wired 1:1. A 1 kOhm resistor from the ESP32's 5 V pin pulls pin 2 up, replacing DTR and the resistor inside the original Daum cable. A 10 uF capacitor from EN to ground lets the board be flashed without holding BOOT. A test button from GPIO12 to ground switches the test modes; a red LED with 100 Ohm from GPIO2 to ground shows the state. GPIO22 and GPIO23 go with ground to a 3.5 mm stereo socket; a cable from it leads to the shift box, where a red button connects GPIO22 to ground (one gear heavier) and a blue one GPIO23 (one gear lighter).</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
-  <rect width="680" height="716" fill="#FFFFFF"/>
+  <rect width="680" height="912" fill="#FFFFFF"/>
 
   <rect x="40" y="30" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
   <text x="130" y="53" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">USB power supply 5 V</text>
@@ -130,7 +130,50 @@
   <g font-size="12" fill="#5F5E5A">
     <text x="330" y="380" font-size="12" fill="#534AB7">One channel is enough,</text>
     <text x="330" y="396" font-size="12" fill="#534AB7">e.g. a HW-027 module</text>
-    <text x="40" y="532">Red 3.3 V · grey ground · green transmit</text>
+  </g>
+  <!-- shift buttons: GPIO22/GPIO23 down the left side to a 3.5 mm stereo socket, cable to the shift box -->
+  <g font-size="12" fill="#0F6E56">
+    <text x="48" y="232">GPIO22</text>
+    <text x="48" y="272">GPIO23</text>
+  </g>
+  <g font-size="10" fill="#5F5E5A">
+    <text x="13" y="223">J3-3</text>
+    <text x="21" y="263">J3-2</text>
+  </g>
+  <path d="M40 228 L10 228 L10 585 L318 585" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M40 268 L18 268 L18 615 L318 615" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M318 645 L290 645 L290 500" fill="none" stroke="#888780" stroke-width="2"/>
+  <circle cx="346" cy="615" r="44" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.2"/>
+  <!-- three contacts: one solder tag each, wired inside the bridge, the cable's jack plugs in from the other side -->
+  <g fill="none" stroke-width="2"><path d="M300 585 L346 585" stroke="#D85A30"/><path d="M300 615 L346 615" stroke="#D85A30"/><path d="M300 645 L346 645" stroke="#888780"/></g>
+  <g fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"><circle cx="346" cy="585" r="4"/><circle cx="346" cy="615" r="4"/><circle cx="346" cy="645" r="4"/></g>
+  <text x="346" y="556" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">stereo socket</text>
+  <text x="346" y="678" text-anchor="middle" font-size="11" fill="#5F5E5A">3.5 mm, in the</text>
+  <text x="346" y="692" text-anchor="middle" font-size="11" fill="#5F5E5A">bridge housing</text>
+  <g font-size="10" fill="#5F5E5A" text-anchor="middle">
+    <text x="220" y="580">GPIO22</text><text x="220" y="610">GPIO23</text><text x="240" y="640">GND</text>
+  </g>
+  <!-- the cable to the box -->
+  <g fill="none" stroke-width="2"><path d="M350 585 L470 585" stroke="#D85A30"/><path d="M350 615 L470 615" stroke="#D85A30"/><path d="M350 645 L470 645" stroke="#888780"/></g>
+  <text x="422" y="575" text-anchor="middle" font-size="11" fill="#5F5E5A">cable + jack</text>
+  <rect x="470" y="550" width="200" height="118" rx="8" fill="none" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="5 3"/>
+  <text x="570" y="686" text-anchor="middle" font-size="12" font-weight="600" fill="#2C2C2A">shift box</text>
+  <g fill="none" stroke="#2C2C2A" stroke-width="1.5">
+    <path d="M470 585 L520 585 M560 585 L610 585 L610 645 L470 645"/>
+    <path d="M520 585 L556 575"/><path d="M538 580 L538 566" stroke-dasharray="2 2" stroke-width="1.2"/><path d="M532 566 L544 566"/>
+    <path d="M470 615 L520 615 M560 615 L610 615"/>
+    <path d="M520 615 L556 605"/><path d="M538 610 L538 596" stroke-dasharray="2 2" stroke-width="1.2"/><path d="M532 596 L544 596"/>
+  </g>
+  <g fill="#2C2C2A"><circle cx="520" cy="585" r="2"/><circle cx="560" cy="585" r="2"/><circle cx="520" cy="615" r="2"/><circle cx="560" cy="615" r="2"/><circle cx="610" cy="615" r="2.5"/></g>
+  <circle cx="574" cy="571" r="6" fill="#E24B4A"/>
+  <circle cx="574" cy="601" r="6" fill="#378ADD"/>
+  <g font-size="12" font-weight="600" fill="#712B13">
+    <text x="616" y="589">heavier</text>
+    <text x="616" y="619">lighter</text>
+  </g>
+
+  <g font-size="12" fill="#5F5E5A" transform="translate(0 182)">
+    <text x="40" y="532">Red 3.3 V · grey ground · green transmit · orange GPIO to a button, LED or capacitor</text>
     <text x="40" y="550">purple receive · amber pull-up from the ESP32's 5 V pin</text>
     <text x="40" y="576" font-weight="600" fill="#C0392B">MAX3232 on 3.3 V, never 5 V.</text>
     <text x="40" y="600">Pins 2, 3 and 5 go 1:1 to the cockpit, 5 is the ground.</text>
@@ -138,6 +181,7 @@
     <text x="40" y="636">cable: it pulls pin 2 up, the cockpit pulls it down.</text>
     <text x="40" y="660">10 µF from EN to GND: flashing without holding BOOT.</text>
     <text x="40" y="678">Test button GPIO12 → GND, no pull-up resistor (strapping pin). LED: GPIO2 → 100 Ω → GND.</text>
-    <text x="40" y="696">J2/J3: header pins of the ESP32 DevKitC, J2 on the 3V3 side, J3 opposite; pin 1 at the antenna end.</text>
+    <text x="40" y="696">Shift buttons GPIO22 (red, heavier) and GPIO23 (blue, lighter) → GND, internal pull-ups.</text>
+    <text x="40" y="714">J2/J3: header pins of the ESP32 DevKitC, J2 on the 3V3 side, J3 opposite; pin 1 at the antenna end.</text>
   </g>
 </svg>
