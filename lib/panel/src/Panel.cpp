@@ -35,6 +35,26 @@ bool Button::update(bool pressed, uint32_t nowMs) {
     return !stable_; // released
 }
 
+bool RepeatButton::update(bool pressed, uint32_t nowMs) {
+    if (pressed != raw_) {
+        raw_ = pressed;
+        rawSinceMs_ = nowMs;
+    }
+    if (raw_ != stable_ && nowMs - rawSinceMs_ >= DebounceMs) {
+        stable_ = raw_;
+        if (stable_) {
+            nextRepeatMs_ = nowMs + RepeatDelayMs;
+            return true; // pressed
+        }
+        return false;
+    }
+    if (stable_ && static_cast<int32_t>(nowMs - nextRepeatMs_) >= 0) {
+        nextRepeatMs_ += RepeatEveryMs;
+        return true; // held
+    }
+    return false;
+}
+
 void EchoCheck::received(const uint8_t* data, size_t length, uint32_t nowMs) {
     for (size_t i = 0; i < length; i++) {
         if (data[i] == TestByte) {

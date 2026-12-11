@@ -47,17 +47,25 @@ double RideSimulator::speedKmh(double rpm) const {
 
 void RideSimulator::restart() {
     started_ = false;
+    lastGear_ = 0;
     windowSum_ = 0;
     windowCount_ = 0;
 }
 
 int RideSimulator::update(const Conditions& c, double rpm, uint32_t nowMs, int minWatt, int maxWatt) {
+    const int gearNow = gear();
+    const bool shifted = started_ && gearNow != lastGear_;
+    lastGear_ = gearNow;
+    if (shifted) { // the samples of the old gear no longer count
+        windowSum_ = 0;
+        windowCount_ = 0;
+    }
     const double cadence = rpm > 0 ? rpm : StandingRpm;
-    const double v = cadence / 60.0 * metersPerRevolution(gear());
+    const double v = cadence / 60.0 * metersPerRevolution(gearNow);
     windowSum_ += powerFor(c.grade, v, massKg(), c.crr, c.cw, c.windMps);
     windowCount_++;
 
-    if (started_ && nowMs - lastSendMs_ < ResponseTimeMs)
+    if (started_ && !shifted && nowMs - lastSendMs_ < ResponseTimeMs)
         return -1;
     const double average = windowSum_ / windowCount_;
     windowSum_ = 0;
@@ -68,7 +76,7 @@ int RideSimulator::update(const Conditions& c, double rpm, uint32_t nowMs, int m
     if (clamped < minWatt) clamped = minWatt;
     if (clamped > maxWatt) clamped = maxWatt;
     // Hysteresis: small changes add up until they make a full cockpit step, without flickering at a boundary.
-    if (started_ && std::fabs(clamped - target_) < WattStep)
+    if (started_ && !shifted && std::fabs(clamped - target_) < WattStep)
         return -1;
     started_ = true;
     int watt = roundToStep(clamped, WattStep);

@@ -18,7 +18,7 @@ class NimBLECharacteristic;
 class BleBridge {
 public:
     static constexpr const char* DeviceName = "ErgoBridge";
-    static constexpr const char* FirmwareVersion = "0.3.1";
+    static constexpr const char* FirmwareVersion = "0.4.0";
     /// Live values go out this often (FTMS recommends 1 Hz).
     static constexpr uint32_t NotifyEveryMs = 1000;
 

@@ -57,6 +57,41 @@ void test_bouncy_press_counts_once() {
     TEST_ASSERT_EQUAL(1, presses);
 }
 
+// --- shift buttons ---
+
+void test_shift_button_steps_once_when_pressed() {
+    RepeatButton b;
+    TEST_ASSERT_FALSE(b.update(true, 0));
+    TEST_ASSERT_FALSE(b.update(true, 20)); // not yet debounced
+    TEST_ASSERT_TRUE(b.update(true, 30));  // pressed: one step at once
+    TEST_ASSERT_FALSE(b.update(true, 200));
+    TEST_ASSERT_FALSE(b.update(false, 300));
+    TEST_ASSERT_FALSE(b.update(false, 400)); // released: nothing more
+}
+
+void test_shift_button_repeats_while_held() {
+    RepeatButton b;
+    int steps = 0;
+    for (uint32_t t = 0; t <= 1730; t += 10) // pressed at 30, repeats at 530, 830, 1130, 1430, 1730
+        steps += b.update(true, t);
+    TEST_ASSERT_EQUAL(6, steps);
+    for (uint32_t t = 1740; t <= 3000; t += 10)
+        steps += b.update(false, t);
+    TEST_ASSERT_EQUAL(6, steps);
+}
+
+void test_shift_button_ignores_bounce() {
+    RepeatButton b;
+    int steps = 0;
+    uint32_t t = 0;
+    for (int i = 0; i < 5; i++) { // short glitches, e.g. from a long cable
+        steps += b.update(true, t += 5);
+        steps += b.update(false, t += 5);
+    }
+    steps += b.update(false, t += 100);
+    TEST_ASSERT_EQUAL(0, steps);
+}
+
 // --- echo check ---
 
 void test_echo_ok_with_test_bytes_coming_back() {
@@ -117,6 +152,9 @@ int main() {
     RUN_TEST(test_button_reports_a_press_on_release);
     RUN_TEST(test_button_ignores_bounce);
     RUN_TEST(test_bouncy_press_counts_once);
+    RUN_TEST(test_shift_button_steps_once_when_pressed);
+    RUN_TEST(test_shift_button_repeats_while_held);
+    RUN_TEST(test_shift_button_ignores_bounce);
     RUN_TEST(test_echo_ok_with_test_bytes_coming_back);
     RUN_TEST(test_wrong_bytes_spoil_the_echo_for_a_while);
     RUN_TEST(test_led_normal_steady_with_cockpit_short_flash_without);

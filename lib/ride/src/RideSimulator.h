@@ -58,7 +58,8 @@ public:
     /// A new simulation run starts: the next update() sends a target at once.
     void restart();
 
-    /// One sample. Returns the target power to send to the cockpit, or -1 when it should stay as it is.
+    /// One sample. Returns the target power to send to the cockpit, or -1 when it should stay as it is. After a
+    /// shift the new gear counts at once: no waiting for the averaging window, no hysteresis.
     int update(const Conditions& conditions, double rpm, uint32_t nowMs, int minWatt, int maxWatt);
 
     /// The last target sent (0 before the first one).
@@ -73,6 +74,7 @@ private:
     double windowSum_ = 0;
     int windowCount_ = 0;
     int target_ = 0;
+    int lastGear_ = 0;
 };
 
 } // namespace ride

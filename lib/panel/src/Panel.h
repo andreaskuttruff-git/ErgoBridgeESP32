@@ -38,6 +38,24 @@ private:
     uint32_t rawSinceMs_ = 0;
 };
 
+/// A shift button to ground (GPIO22 heavier, GPIO23 lighter): one step when pressed, and while held after
+/// RepeatDelayMs another step every RepeatEveryMs.
+class RepeatButton {
+public:
+    static constexpr uint32_t DebounceMs = 30;
+    static constexpr uint32_t RepeatDelayMs = 500;
+    static constexpr uint32_t RepeatEveryMs = 300;
+
+    /// Feed the raw level (true = pressed) regularly. True for each step.
+    bool update(bool pressed, uint32_t nowMs);
+
+private:
+    bool stable_ = false;
+    bool raw_ = false;
+    uint32_t rawSinceMs_ = 0;
+    uint32_t nextRepeatMs_ = 0;
+};
+
 /// The loopback check of the signal test: sent 0x55 bytes that come back unchanged.
 class EchoCheck {
 public:

@@ -20,7 +20,7 @@ reconnect and re-initialisation after a cockpit reset).
 | M3b | Test mode (button, LED, signal test), cockpit simulator for a PC COM port | done, tested on the board |
 | M4 | RS232 hardware (MAX3232) on the real cockpit | done, tested on the ergo_bike 8008 TRS with ErgoWattControl (power, cadence, pulse) |
 | M5 | Real rides, reconnect tests | |
-| M6 | Simulation mode (grade → power) for Zwift & co. | started: MyWhoosh ridden, power arrives, ERG workouts set the power; simulation mode built (firmware 0.3.1, unit tests), settings tool ErgoBridgeSetup; not yet ridden; shifting buttons still missing |
+| M6 | Simulation mode (grade → power) for Zwift & co. | started: MyWhoosh ridden, power arrives, ERG workouts set the power; simulation mode built (firmware 0.3.1, unit tests), settings tool ErgoBridgeSetup; shift buttons (firmware 0.4.0); routes not yet ridden |
 
 ## Bluetooth
 
@@ -47,7 +47,7 @@ Behaviour worth knowing:
 | App | State |
 |---|---|
 | ErgoWattControl | tested at the real cockpit: power, cadence, pulse, target power |
-| MyWhoosh | ridden: connects as smart trainer, heart rate and cadence sensor; the power arrives; ERG in workouts sets the cockpit's power (5 W steps); **routes not supported yet**, shifting is missing (see below) |
+| MyWhoosh | ridden: connects as smart trainer, heart rate and cadence sensor; the power arrives; ERG in workouts sets the cockpit's power (5 W steps); routes with the [shift buttons](#shifting) (firmware 0.4.0), not yet ridden |
 
 MyWhoosh's device screen with the bridge connected:
 
@@ -55,8 +55,8 @@ MyWhoosh's device screen with the bridge connected:
 
 ### Simulation mode (routes)
 
-> **Not usable yet:** routes in MyWhoosh and similar apps need shifting while riding, and that isn't built yet
-> (see [shifting](#shifting) below). The simulation itself is in place and tested on the PC.
+> **Not ridden yet:** routes need shifting while riding; the [shift buttons](#shifting) for it came with firmware
+> 0.4.0 and still wait for the first ride. The simulation itself is tested on the PC.
 
 On routes an app doesn't send a power but the gradient, wind and resistances (FTMS *Set Indoor Bike Simulation*).
 The Daum cockpit only knows a power, so the bridge works it out, the same way ErgoWattControl does on its routes:
@@ -106,9 +106,12 @@ Or over USB from Windows PowerShell (bridge on COM10):
 $p = New-Object System.IO.Ports.SerialPort COM10, 115200; $p.Open(); $p.WriteLine("m 130"); Start-Sleep 1; $p.ReadExisting(); $p.Close()
 ```
 
-<a id="shifting"></a>Shifting while riding is still missing: the cockpit's own +/- keys don't reach the bridge in free training (the Daum
-protocol only uses the gear in the cockpit's own distance programs). Two push buttons on the bridge for gear up and
-down are planned. Until then a low start gear (`--gear 1` in ErgoBridgeSetup, or `G 1` on the console) helps.
+<a id="shifting"></a>**Shifting** goes through two push buttons in a small box on a cable to the bridge (firmware 0.4.0): **red on
+GPIO22 = one gear heavier, blue on GPIO23 = one gear lighter**, each to GND. One press shifts one gear; held, it
+shifts on after half a second about three times a second. The new gear counts at once, without waiting for the
+2-second average. The cockpit's own +/- keys don't help: they don't reach the bridge in free training (the Daum
+protocol only uses the gear in the cockpit's own distance programs). Each shift shows on the console as
+`gear 8 -> 9 (button)`.
 
 While riding, every new target shows on the console as
 `sim: +4.5 % grade, gear 3, 140 kg, 12.0 km/h -> 185 W`.
@@ -155,6 +158,8 @@ Recommended (the firmware works without them):
 - a push button from GPIO12 to GND – test mode
 - an LED with a 100 Ω series resistor from GPIO2 to GND – status
 - a second push button from GPIO0 to GND – BOOT, if the board's own button is out of reach in a housing
+- two push buttons from GPIO22 and GPIO23 to GND – shifting on routes (heavier / lighter); with a cable longer
+  than about 1 m add 10 kΩ from each to **3V3** against interference
 
 For the housing, as in the bridge built here:
 
@@ -193,6 +198,8 @@ ergo_bike 8008 TRS:
 | EN | J2-2 | – | – | 10 µF to GND (flashing without holding BOOT) |
 | GPIO2 | J3-15 | – | – | LED via 100 Ω to GND |
 | GPIO12 | J2-13 | – | – | test button to GND (no pull-up resistor) |
+| GPIO22 | J3-3 | – | – | shift button heavier (red) to GND |
+| GPIO23 | J3-2 | – | – | shift button lighter (blue) to GND |
 
 Header pins as on the ESP32 DevKitC: J2 is the header on the 3V3 side, J3 the one opposite; pin 1 of both is at
 the antenna end.

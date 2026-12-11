@@ -8,7 +8,7 @@ and a scripted run: [docs/loop-test.md](docs/loop-test.md).
 
 ## Layout
 
-- `src/main.cpp`: entry point. The cockpit task, the front panel (test button GPIO12, LED GPIO2), the serial
+- `src/main.cpp`: entry point. The cockpit task, the front panel (test button GPIO12, LED GPIO2, shift buttons GPIO22 heavier / GPIO23 lighter), the serial
   console (`w <watt>`, `s`, `t`, `m`/`b` weights and `G` start gear stored in NVS, `g`/`+`/`-` gear), the status block every 10 s.
 - `src/BleBridge.*`: the BLE services (NimBLE).
 - `lib/daum`: the cockpit protocol (`DaumCockpit`), the polling and power logic (`DaumBike`), and `SimulatedCockpit`.

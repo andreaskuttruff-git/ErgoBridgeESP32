@@ -119,6 +119,22 @@ void test_higher_gear_means_more_power_and_speed() {
     TEST_ASSERT_TRUE(sim.speedKmh(80) > lowKmh);
 }
 
+void test_shifting_counts_at_once() {
+    RideSimulator sim;
+    sim.setMassKg(100);
+    sim.setGear(5);
+    Conditions c;
+    c.grade = 0.03;
+    const int before = sim.update(c, 80, 0, 25, 800);
+    TEST_ASSERT_EQUAL(-1, sim.update(c, 80, 500, 25, 800)); // nothing changed: waits for the window
+    sim.shift(+1);
+    const int after = sim.update(c, 80, 600, 25, 800); // no waiting after a shift
+    TEST_ASSERT_TRUE(after > before);
+    const double raw = powerFor(0.03, 80 / 60.0 * metersPerRevolution(6), 100, c.crr, c.cw, 0);
+    TEST_ASSERT_EQUAL(static_cast<int>(std::lround(raw / 5)) * 5, after); // only the new gear's sample
+    TEST_ASSERT_EQUAL(-1, sim.update(c, 80, 700, 25, 800));               // then the window again
+}
+
 void test_restart_sends_at_once() {
     RideSimulator sim;
     Conditions c;
@@ -187,6 +203,7 @@ int main(int, char**) {
     RUN_TEST(test_downhill_and_limits);
     RUN_TEST(test_standing_still_prepares_for_setting_off);
     RUN_TEST(test_higher_gear_means_more_power_and_speed);
+    RUN_TEST(test_shifting_counts_at_once);
     RUN_TEST(test_restart_sends_at_once);
     RUN_TEST(test_mass_and_gear_are_limited);
     RUN_TEST(test_rider_settings_round_trip);

@@ -23,6 +23,10 @@ constexpr uint32_t CockpitBaud = 9600;
 constexpr uint32_t StatusEveryMs = 10000;
 /// Test button to GND (internal pull-up). GPIO12 is a strapping pin (flash voltage): only ever pull it to GND.
 constexpr int TestButtonPin = 12;
+/// Shift buttons to GND (internal pull-ups) in a small box on a cable: red = heavier, blue = lighter. They change
+/// the virtual gear of the simulation mode (routes); ERG ignores the gear.
+constexpr int ShiftUpPin = 22;
+constexpr int ShiftDownPin = 23;
 /// Red panel LED to GND through 100 Ohm.
 constexpr int LedPin = 2;
 constexpr uint32_t SignalTestStatusEveryMs = 2000;
@@ -192,6 +196,8 @@ void applyPendingSettings() {
                   millis() / 1000.0, s.riderKg, s.bikeKg, s.startGear);
 }
 panel::Button testButton;
+panel::RepeatButton shiftUpButton;
+panel::RepeatButton shiftDownButton;
 panel::EchoCheck echo;
 std::atomic<bool> echoOk{false};
 
@@ -253,11 +259,22 @@ void setMode(panel::Mode next) {
     Serial.printf("[%7.1f] mode: %s\n", millis() / 1000.0, panel::modeName(next));
 }
 
-/// Test button and LED; called from loop() every 20 ms.
+void shiftBy(int delta) {
+    const int before = rideSimulator.gear();
+    rideSimulator.shift(delta);
+    if (rideSimulator.gear() != before)
+        Serial.printf("[%7.1f] gear %d -> %d (button)\n", millis() / 1000.0, before, rideSimulator.gear());
+}
+
+/// Test button, shift buttons and LED; called from loop() every 20 ms.
 void updatePanel() {
     const uint32_t now = millis();
     if (testButton.update(digitalRead(TestButtonPin) == LOW, now))
         setMode(panel::nextMode(mode.load()));
+    if (shiftUpButton.update(digitalRead(ShiftUpPin) == LOW, now))
+        shiftBy(+1);
+    if (shiftDownButton.update(digitalRead(ShiftDownPin) == LOW, now))
+        shiftBy(-1);
     const panel::Mode m = mode.load();
     const bool cockpit = m != panel::Mode::SignalTest && bike.snapshot().connected;
     digitalWrite(LedPin, panel::ledOn(m, cockpit, echoOk.load(), now) ? HIGH : LOW);
@@ -384,6 +401,8 @@ void setup() {
     Serial.begin(ConsoleBaud);
     delay(200);
     pinMode(TestButtonPin, INPUT_PULLUP);
+    pinMode(ShiftUpPin, INPUT_PULLUP);
+    pinMode(ShiftDownPin, INPUT_PULLUP);
     pinMode(LedPin, OUTPUT);
     digitalWrite(LedPin, LOW);
     simulatedCockpit.enableLive(arduinoClock);
@@ -399,7 +418,7 @@ void setup() {
     }
     applyWeights();
     rideSimulator.setGear(startGear.load());
-    Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX), test button GPIO12, LED GPIO2");
+    Serial.println("ErgoBridge - cockpit on UART2 (GPIO16 RX, GPIO17 TX), test button GPIO12, shift buttons GPIO22 (heavier) / GPIO23 (lighter), LED GPIO2");
     Serial.printf("mode: %s\n", panel::modeName(mode.load()));
     // Core 1: the cockpit; core 0 is left to the Bluetooth stack.
     xTaskCreatePinnedToCore(cockpitTask, "cockpit", 6144, nullptr, 2, &cockpitTaskHandle, 1);
