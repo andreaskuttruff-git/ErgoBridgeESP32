@@ -113,6 +113,12 @@ shifts on after half a second about three times a second. The new gear counts at
 protocol only uses the gear in the cockpit's own distance programs). Each shift shows on the console as
 `gear 8 -> 9 (button)`.
 
+The shift box on top of the bridge: red and blue button, connected by a cable with a 3.5 mm stereo jack (its three
+contacts for GPIO22, GPIO23 and GND) that plugs into the bridge's long side next to the LED. Plug it in before
+riding: while the jack slides in, its contacts can touch GND for a moment and shift a gear or two.
+
+<img src="docs/bridge-shift-box.jpg" alt="The shift box with a red and a blue button on top of the ErgoBridge; its cable plugs into a stereo jack socket on the bridge next to the LED, the green test button and the USB socket at the front" width="560">
+
 While riding, every new target shows on the console as
 `sim: +4.5 % grade, gear 3, 140 kg, 12.0 km/h -> 185 W`.
 
